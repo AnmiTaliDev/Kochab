@@ -24,6 +24,8 @@ pub struct Settings {
     pub group_length: u32,
     pub groups: u32,
     pub onboarded: bool,
+    pub dark: bool,
+    pub sidebar_hidden: bool,
 }
 
 impl Default for Settings {
@@ -39,6 +41,8 @@ impl Default for Settings {
             group_length: 5,
             groups: 10,
             onboarded: false,
+            dark: false,
+            sidebar_hidden: false,
         }
     }
 }

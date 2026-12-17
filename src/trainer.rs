@@ -33,6 +33,8 @@ pub enum Action {
     Space,
     Replay,
     ReplaySlow,
+    Theme(bool),
+    Sidebar,
     Play(char),
     PlaySlow(char),
     PlayPair(char, char),
@@ -143,6 +145,14 @@ impl Trainer {
             Action::Submit => self.submit(),
             Action::Space => self.space(),
             Action::Replay | Action::ReplaySlow => self.replay(),
+            Action::Theme(dark) => {
+                self.progress.settings.dark = dark;
+                self.changed = true;
+            }
+            Action::Sidebar => {
+                self.progress.settings.sidebar_hidden = !self.progress.settings.sidebar_hidden;
+                self.changed = true;
+            }
             Action::Play(symbol) | Action::PlaySlow(symbol) => {
                 self.play(morse::normalize(symbol));
             }
