@@ -37,22 +37,22 @@ fn mode_card(state: &State, s: &Strings, mode: Mode) -> El {
     let color = if lock.is_some() { SUB } else { INK };
     let bottom = match lock {
         Some(lock) => write(s.lock(lock), 13.0, 600.0, WARN).w_full().wrap(),
-        None => row()
-            .gap(12.0)
-            .center_y()
-            .child(button(
+        None => col()
+            .w_full()
+            .gap(8.0)
+            .child(note(fact(state, s, mode)))
+            .child(row().child(button(
                 &format!("mode-{mode:?}"),
                 s.run,
                 "",
                 false,
                 Command::Train(mode),
-            ))
-            .child(note(fact(state, s, mode))),
+            ))),
     };
     card()
         .grow(1.0)
         .w(0.0)
-        .h(180.0)
+        .h(200.0)
         .gap(8.0)
         .child(write(s.mode(mode), 19.0, 700.0, color))
         .child(paragraph(s.idle(mode)))

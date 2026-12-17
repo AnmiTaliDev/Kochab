@@ -14,9 +14,9 @@ fn fact(name: &str, value: &str) -> El {
         .child(write(value, 14.0, 500.0, INK).grow(1.0).w(0.0).wrap())
 }
 
-pub fn screen(s: &Strings) -> El {
+pub fn screen(s: &Strings, room: f32) -> El {
     let app = card()
-        .w(720.0)
+        .w(room.min(720.0))
         .child(heading("Kochab"))
         .child(paragraph(s.about_app))
         .child(line())

@@ -15,11 +15,10 @@ const CHART_DAYS: i32 = 14;
 const CHART_HEIGHT: f32 = 120.0;
 const WEAK_SHOWN: usize = 4;
 const SESSIONS_SHOWN: usize = 10;
+const SIDE_BY_SIDE: f32 = 990.0;
 
 fn figure(name: &str, value: String) -> El {
     card()
-        .grow(1.0)
-        .w(0.0)
         .gap(6.0)
         .child(note(name))
         .child(write(value, 30.0, 700.0, INK))
@@ -40,27 +39,32 @@ fn duration(s: &Strings, seconds: u32) -> String {
     }
 }
 
-fn figures(state: &State, s: &Strings, sessions: &[Session]) -> El {
+fn figures(state: &State, s: &Strings, sessions: &[Session], room: f32) -> El {
     let today = history::today();
     let week = history::totals(sessions.iter().filter(|x| x.day > today - 7));
     let seconds = sessions.iter().map(|x| x.seconds).sum();
-    row()
-        .w_full()
-        .gap(14.0)
-        .child(figure(s.week_accuracy, format!("{}%", week.percent())))
-        .child(figure(s.total_time, duration(s, seconds)))
-        .child(figure(
-            s.streak,
-            history::streak(sessions, today).to_string(),
-        ))
-        .child(figure(
+    let figures = [
+        figure(s.week_accuracy, format!("{}%", week.percent())),
+        figure(s.total_time, duration(s, seconds)),
+        figure(s.streak, history::streak(sessions, today).to_string()),
+        figure(
             s.speed,
             format!("{} WPM", state.trainer.progress.settings.effective_wpm),
-        ))
+        ),
+    ];
+    let mut line = row().flex_wrap().w_full().gap(14.0);
+    for figure in figures {
+        line = line.child(if room < SIDE_BY_SIDE {
+            figure.w((room - 14.0) / 2.0)
+        } else {
+            figure.grow(1.0).w(0.0)
+        });
+    }
+    line
 }
 
 fn chart(s: &Strings, sessions: &[Session]) -> El {
-    let mut columns = row().gap(10.0);
+    let mut columns = row().gap(6.0);
     for (day, totals) in history::daily(sessions, history::today(), CHART_DAYS) {
         let percent = totals.percent();
         let (height, value) = if totals.total == 0 {
@@ -73,7 +77,7 @@ fn chart(s: &Strings, sessions: &[Session]) -> El {
         };
         columns = columns.child(
             col()
-                .w(34.0)
+                .w(30.0)
                 .gap(4.0)
                 .center()
                 .child(write(value, 11.0, 400.0, SUB).h(14.0))
@@ -133,7 +137,7 @@ fn weak(state: &State, s: &Strings) -> El {
 
 fn cells(values: [String; 4], color: u32) -> El {
     let mut line = row().w_full();
-    for (value, width) in values.into_iter().zip([160.0, 260.0, 120.0, 80.0]) {
+    for (value, width) in values.into_iter().zip([130.0, 200.0, 100.0, 80.0]) {
         line = line.child(row().w(width).child(write(value, 14.0, 400.0, color)));
     }
     line
@@ -165,7 +169,7 @@ fn recent(s: &Strings, sessions: &[Session]) -> El {
     table
 }
 
-pub fn screen(state: &State, s: &Strings) -> El {
+pub fn screen(state: &State, s: &Strings, room: f32) -> El {
     let script = state.trainer.progress.settings.script;
     let sessions: Vec<Session> = state
         .trainer
@@ -184,14 +188,21 @@ pub fn screen(state: &State, s: &Strings) -> El {
     if sessions.is_empty() {
         return screen.child(note(s.no_data));
     }
+    let panels = if room < SIDE_BY_SIDE {
+        col()
+            .w_full()
+            .gap(14.0)
+            .child(chart(s, &sessions).w_full().grow(0.0))
+            .child(weak(state, s))
+    } else {
+        row()
+            .w_full()
+            .gap(14.0)
+            .child(chart(s, &sessions))
+            .child(weak(state, s))
+    };
     screen
-        .child(figures(state, s, &sessions))
-        .child(
-            row()
-                .w_full()
-                .gap(14.0)
-                .child(chart(s, &sessions))
-                .child(weak(state, s)),
-        )
+        .child(figures(state, s, &sessions, room))
+        .child(panels)
         .child(recent(s, &sessions))
 }
