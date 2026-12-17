@@ -34,8 +34,9 @@ The first run asks for the alphabet, the sound and the speed.
 | Practice | Free practice in any mode. |
 | Progress | Accuracy by day, time, weak symbols and recent sessions. |
 | Reference | Playback and chant of any symbol. |
+| Help | How the method and the chants work. |
 | About | Version, license and data sources. |
-| Settings | Sound, speed, lesson and interface language. |
+| Settings | Sound, speed, lesson, theme, language, export, import and reset. |
 
 A lesson plays each new symbol before showing it, then plays groups of unlocked symbols. A lesson that reaches the pass threshold unlocks the next symbol.
 
@@ -58,6 +59,9 @@ A mode is available when the unlocked symbols are enough for it.
 | Space | Replay, or word gap in phrases |
 | Backspace | Erase |
 | Esc | Go to the Today screen |
+| Ctrl+1 to Ctrl+8 | Open a section |
+| Ctrl+B | Show or hide the sidebar |
+| Arrows | Settings tabs, symbols in the reference |
 
 The Russian alphabet uses a Russian keyboard layout. Ё is sent and typed as Е, Ъ as Ь. Punctuation uses the international codes.
 
