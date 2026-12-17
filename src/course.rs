@@ -16,6 +16,12 @@ pub enum Script {
     Cyrillic,
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Debug, Serialize, Deserialize)]
+pub struct Tally {
+    pub heard: u32,
+    pub correct: u32,
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Course {
@@ -23,6 +29,8 @@ pub struct Course {
     pub level: usize,
     pub introduced: usize,
     pub errors: BTreeMap<String, f32>,
+    pub tallies: BTreeMap<String, Tally>,
+    pub confusions: BTreeMap<String, u32>,
 }
 
 impl Default for Course {
@@ -32,6 +40,8 @@ impl Default for Course {
             level: 2,
             introduced: 0,
             errors: BTreeMap::new(),
+            tallies: BTreeMap::new(),
+            confusions: BTreeMap::new(),
         }
     }
 }
@@ -73,9 +83,24 @@ impl Course {
         }
     }
 
-    pub fn record(&mut self, symbol: char, correct: bool) {
-        let error = self.errors.entry(symbol.to_string()).or_insert(0.0);
+    pub fn record(&mut self, mark: &Mark) {
+        let Some(expected) = mark.expected else {
+            return;
+        };
+        let correct = mark.is_correct();
+        let error = self.errors.entry(expected.to_string()).or_insert(0.0);
         *error = *error * 0.8 + if correct { 0.0 } else { 0.2 };
+        let tally = self.tallies.entry(expected.to_string()).or_default();
+        tally.heard += 1;
+        tally.correct += u32::from(correct);
+        if let Some(typed) = mark.typed
+            && !correct
+        {
+            *self
+                .confusions
+                .entry(format!("{expected}{typed}"))
+                .or_insert(0) += 1;
+        }
     }
 
     fn weight(&self, index: usize, symbol: char) -> f32 {

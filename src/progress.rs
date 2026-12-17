@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::course::{Course, Script};
+use crate::history::Session;
 use crate::i18n::Lang;
 use crate::synth::Signal;
 
@@ -67,6 +68,7 @@ pub struct Progress {
     pub settings: Settings,
     pub latin: Course,
     pub cyrillic: Course,
+    pub history: Vec<Session>,
 }
 
 impl Progress {
@@ -125,6 +127,8 @@ pub fn save(path: &Path, progress: &Progress) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::course::Mark;
+    use crate::trainer::Mode;
 
     #[test]
     fn saved_progress_loads_back() {
@@ -133,13 +137,27 @@ mod tests {
         let mut progress = Progress::default();
         progress.repair();
         progress.latin.level = 7;
-        progress.latin.record('K', false);
+        progress.latin.record(&Mark {
+            expected: Some('K'),
+            typed: Some('M'),
+        });
         progress.settings.lang = Lang::Ru;
+        progress.history.push(Session {
+            day: 1,
+            script: Script::Latin,
+            mode: Mode::Words,
+            rounds: 2,
+            correct: 3,
+            total: 4,
+        });
         save(&path, &progress).unwrap();
         let loaded = load(&path).unwrap();
         fs::remove_dir_all(&directory).unwrap();
         assert_eq!(loaded.latin.level, 7);
         assert_eq!(loaded.latin.errors, progress.latin.errors);
         assert!(loaded.settings.lang == Lang::Ru);
+        assert_eq!(loaded.history, progress.history);
+        assert_eq!(loaded.latin.tallies, progress.latin.tallies);
+        assert_eq!(loaded.latin.confusions, progress.latin.confusions);
     }
 }

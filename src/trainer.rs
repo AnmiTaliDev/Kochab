@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use serde::{Deserialize, Serialize};
+
 use crate::course::{self, Mark, Script};
+use crate::history::{self, Session};
 use crate::i18n::Lang;
 use crate::morse;
 use crate::progress::Progress;
 use crate::words;
 
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Mode {
     Groups,
     Words,
@@ -80,6 +84,7 @@ pub struct Trainer {
     pub phase: Phase,
     pub score: Score,
     pub changed: bool,
+    session: Option<usize>,
     audio: Option<String>,
     random: fastrand::Rng,
 }
@@ -97,6 +102,7 @@ impl Trainer {
             phase: Phase::Idle,
             score: Score::default(),
             changed: false,
+            session: None,
             audio: None,
             random,
         }
@@ -143,7 +149,12 @@ impl Trainer {
 
     fn reset(&mut self) {
         self.phase = Phase::Idle;
+        self.new_session();
+    }
+
+    fn new_session(&mut self) {
         self.score = Score::default();
+        self.session = None;
     }
 
     fn adjust(&mut self, setting: Setting, delta: i32) {
@@ -194,14 +205,14 @@ impl Trainer {
     fn submit(&mut self) {
         match self.phase.clone() {
             Phase::Idle | Phase::Done { .. } => {
-                self.score = Score::default();
+                self.new_session();
                 self.next_round();
             }
             Phase::Guess { symbol } => self.reveal(symbol, None),
             Phase::Reveal { .. } => {
                 self.progress.course_mut().introduced += 1;
                 self.changed = true;
-                self.score = Score::default();
+                self.new_session();
                 self.next_round();
             }
             Phase::Listen { target, typed } => {
@@ -252,17 +263,35 @@ impl Trainer {
     fn check(&mut self, target: String, typed: &str) {
         let marks = course::align(&target, typed);
         for mark in &marks {
-            if let Some(expected) = mark.expected {
-                self.progress
-                    .course_mut()
-                    .record(expected, mark.is_correct());
-            }
+            self.progress.course_mut().record(mark);
         }
         self.score.rounds += 1;
         self.score.correct += marks.iter().filter(|m| m.is_correct()).count() as u32;
         self.score.total += marks.len() as u32;
+        self.log_session();
         self.changed = true;
         self.phase = Phase::Checked { target, marks };
+    }
+
+    fn log_session(&mut self) {
+        let session = Session {
+            day: history::today(),
+            script: self.progress.settings.script,
+            mode: self.mode,
+            rounds: self.score.rounds,
+            correct: self.score.correct,
+            total: self.score.total,
+        };
+        let history = &mut self.progress.history;
+        match self.session {
+            Some(index) => history[index] = session,
+            None => {
+                history.push(session);
+                let excess = history.len().saturating_sub(history::KEPT_SESSIONS);
+                history.drain(..excess);
+                self.session = Some(history.len() - 1);
+            }
+        }
     }
 
     fn finish_lesson(&mut self) {
@@ -362,5 +391,7 @@ mod tests {
         type_text(&mut trainer, &word.to_lowercase());
         trainer.apply(Action::Submit);
         assert_eq!(trainer.score.percent(), 100);
+        assert_eq!(trainer.progress.history.len(), 1);
+        assert_eq!(trainer.progress.history[0].rounds, 1);
     }
 }

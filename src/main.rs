@@ -10,6 +10,8 @@ mod audio;
 #[cfg(not(windows))]
 mod course;
 #[cfg(not(windows))]
+mod history;
+#[cfg(not(windows))]
 mod i18n;
 #[cfg(not(windows))]
 mod morse;
