@@ -5,6 +5,7 @@ mod lesson;
 mod onboarding;
 mod practice;
 mod reference;
+mod rhythm;
 mod settings;
 mod stats;
 mod style;

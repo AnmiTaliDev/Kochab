@@ -2,6 +2,7 @@
 
 use rune::{El, col, row};
 
+use super::rhythm::rhythm;
 use super::style::{INK, button, card, note, paragraph, tile};
 use super::{header, symbol_state};
 use crate::app::{Command, State};
@@ -41,13 +42,14 @@ fn detail(state: &State, s: &Strings, symbol: char) -> El {
         .find(|&(sent, _, _)| sent == symbol);
     let index = course.order.chars().position(|c| c == symbol).unwrap_or(0);
     let mut detail = card()
-        .w(260.0)
+        .w(320.0)
         .child(note(s.selected))
         .child(row().w_full().center().child(tile(
             symbol.to_string(),
             symbol_state(state, index, symbol),
             140.0,
         )))
+        .child(rhythm(state.trainer.progress.settings.lang, symbol).w_full())
         .child(button(
             "listen",
             s.listen,
@@ -84,6 +86,7 @@ pub fn screen(state: &State, s: &Strings) -> El {
         .pt(8.0)
         .gap(22.0)
         .child(header(s.reference, s.reference_hint, None))
+        .child(paragraph(s.chant_about))
         .child(
             row()
                 .w_full()

@@ -2,17 +2,19 @@
 
 use rune::{El, col, el, row};
 
+use super::rhythm::labelled;
 use super::style::{
     BLUE, CARD, INK, LINE, SUB, Tile, WARN, WARN_GROUND, button, heading, mono, note, rgb, tile,
     write,
 };
 use crate::app::{Command, Screen, State};
 use crate::course::Mark;
-use crate::i18n::Strings;
+use crate::i18n::{Lang, Strings};
 use crate::material::Mode;
 use crate::trainer::{Action, Phase};
 
 const TRACK: u32 = 0xD5D9E1;
+const MISSED_SHOWN: usize = 4;
 const WAVE: [f32; 7] = [28.0, 52.0, 84.0, 108.0, 84.0, 52.0, 28.0];
 
 fn stage(phase: &Phase) -> usize {
@@ -148,7 +150,26 @@ fn pairs(marks: &[Mark]) -> El {
     pairs
 }
 
-fn reveal(s: &Strings, symbol: char, guess: Option<char>) -> (El, El) {
+fn missed(lang: Lang, s: &Strings, marks: &[Mark]) -> El {
+    let mut symbols: Vec<char> = marks
+        .iter()
+        .filter(|mark| !mark.is_correct())
+        .filter_map(|mark| mark.expected)
+        .filter(|&symbol| symbol != ' ')
+        .collect();
+    symbols.sort_unstable();
+    symbols.dedup();
+    let mut list = col().gap(12.0);
+    if !symbols.is_empty() {
+        list = list.child(note(s.missed_chants));
+    }
+    for symbol in symbols.into_iter().take(MISSED_SHOWN) {
+        list = list.child(labelled(lang, symbol));
+    }
+    list
+}
+
+fn reveal(lang: Lang, s: &Strings, symbol: char, guess: Option<char>) -> (El, El) {
     let answer = |name: &str, c: char, kind, size| {
         col()
             .gap(10.0)
@@ -159,9 +180,9 @@ fn reveal(s: &Strings, symbol: char, guess: Option<char>) -> (El, El) {
     let wrong = guess.filter(|&g| g != symbol);
     let mut shown = row().gap(48.0).center();
     if let Some(wrong) = wrong {
-        shown = shown.child(answer(s.your_guess, wrong, Tile::Weak, 120.0));
+        shown = shown.child(answer(s.your_guess, wrong, Tile::Weak, 96.0));
     }
-    shown = shown.child(answer(s.answer_is, symbol, Tile::Open, 180.0));
+    shown = shown.child(answer(s.answer_is, symbol, Tile::Open, 140.0));
     let verdict = match (guess, wrong) {
         (None, _) => s.no_guess,
         (Some(_), None) => s.right,
@@ -191,12 +212,18 @@ fn reveal(s: &Strings, symbol: char, guess: Option<char>) -> (El, El) {
                 Action::PlayPair(wrong, symbol),
             ));
     }
+    let mut chants = col().gap(12.0).child(labelled(lang, symbol));
+    if let Some(wrong) = wrong {
+        chants = chants.child(labelled(lang, wrong));
+    }
     let center = col()
         .w_full()
-        .gap(22.0)
+        .gap(18.0)
         .center()
         .child(shown)
         .child(heading(verdict))
+        .child(chants)
+        .child(note(s.chant_about))
         .child(listen);
     let footer = act("next", s.to_groups, "Enter", true, Action::Submit);
     (center, footer)
@@ -245,7 +272,17 @@ fn done(state: &State, s: &Strings, percent: u32, unlocked: Option<char>) -> (El
         Some((sent, typed)) => format!("{} {sent} → {typed}", s.lesson_confusion),
         None => s.last_group.to_string(),
     };
-    center = center.child(note(about)).child(actions);
+    center = center.child(note(about));
+    if let Some((sent, typed)) = confusion {
+        let lang = state.trainer.progress.settings.lang;
+        center = center.child(
+            col()
+                .gap(12.0)
+                .child(labelled(lang, sent))
+                .child(labelled(lang, typed)),
+        );
+    }
+    center = center.child(actions);
     (center, button("next", title, "Enter", true, next))
 }
 
@@ -273,7 +310,9 @@ fn exercise(state: &State, s: &Strings) -> (El, El) {
                 .child(act("replay", s.replay, s.space_key, false, Action::Replay))
                 .child(act("show", s.show, "Enter", true, Action::Submit)),
         ),
-        Phase::Reveal { symbol, guess } => reveal(s, *symbol, *guess),
+        Phase::Reveal { symbol, guess } => {
+            reveal(trainer.progress.settings.lang, s, *symbol, *guess)
+        }
         Phase::Listen { target, typed } => {
             let mut center = center;
             if trainer.mode == Mode::Groups {
@@ -301,7 +340,8 @@ fn exercise(state: &State, s: &Strings) -> (El, El) {
         Phase::Checked { marks, .. } => (
             center
                 .child(note(format!("{} / {}", s.sent, s.received)))
-                .child(pairs(marks)),
+                .child(pairs(marks))
+                .child(missed(trainer.progress.settings.lang, s, marks)),
             footer
                 .child(act("replay", s.replay, s.space_key, false, Action::Replay))
                 .child(act("next", s.next, "Enter", true, Action::Submit)),

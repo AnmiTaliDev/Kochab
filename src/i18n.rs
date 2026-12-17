@@ -39,10 +39,10 @@ strings! {
     plan: Text = "Plan for today", "План на сегодня";
     warmup: Text = "Warm-up", "Разминка";
     new_symbol_lesson: Text = "New symbol and lesson", "Новый символ и урок";
-    new_symbol_about: Text = "Guess first, then groups.", "Сначала угадать, потом группы.";
+    new_symbol_about: Text = "Hear a new symbol, guess it, see its chant, then type groups.", "Услышать новый символ, угадать, увидеть напевку, потом набирать группы.";
     words_step: Text = "Words by ear", "Слова на слух";
     rounds: Text = "Rounds:", "Раундов:";
-    introduction: Text = "A new symbol is played before it is shown. Guess it, then check. A lesson with enough accuracy opens the next symbol.", "Новый символ сначала звучит без подписи. Угадайте его, затем проверьте. Урок с достаточной точностью открывает следующий символ.";
+    introduction: Text = "A new symbol is played before it is shown. Guess it, then you see the letter and its chant. Then groups are played: type what you hear. A lesson with enough accuracy opens the next symbol.", "Новый символ сначала звучит без подписи. Угадайте его, потом увидите букву и напевку. Дальше идут группы: печатайте то, что слышите. Урок с достаточной точностью открывает следующий символ.";
     streak: Text = "Days in a row", "Дней подряд";
     unlocked_count: Text = "Symbols:", "Символов:";
     open_course: Text = "Open the course map", "Открыть карту курса";
@@ -142,7 +142,9 @@ strings! {
     yesterday: Text = "Yesterday", "Вчера";
     no_data: Text = "No sessions yet.", "Занятий пока нет.";
 
-    reference_hint: Text = "By ear only. Click a symbol or press its key.", "Только на слух. Нажмите на символ или на его клавишу.";
+    reference_hint: Text = "Click a symbol or press its key to hear it.", "Нажмите на символ или на его клавишу, чтобы услышать.";
+    chant_about: Text = "Say it in rhythm with the signal: a long bar is a long sound, a short bar is a short one.", "Напевайте вместе с сигналом: длинная полоска это долгий слог и долгий звук, короткая это короткий.";
+    missed_chants: Text = "How the missed symbols sound:", "Как звучат пропущенные символы:";
     selected: Text = "Selected", "Выбран";
     listen_in_word: Text = "Listen in a word", "Слушать в слове";
     answers: Text = "answers:", "приемов:";
@@ -165,11 +167,11 @@ strings! {
 
     step: Text = "Step", "Шаг";
     onboarding: Pairs<3> = [
-        ("What will you receive?", "You learn to recognise the whole sound. No counting of dots and dashes."),
+        ("What will you receive?", "Every symbol is a short tune of long and short sounds. Remember it whole, like a word. A chant helps: di-dah is A."),
         ("Check the sound", "Pick a tone and a volume that are comfortable."),
         ("Speed", "Symbols are sent fast, pauses between them are long. Everything can be changed later."),
     ], [
-        ("Что будем принимать?", "Учимся узнавать звук целиком. Точки и тире считать не придется."),
+        ("Что будем принимать?", "Каждый символ это мотив из долгих и коротких звуков. Его запоминают целиком, с напевкой: «ай-даа» это А."),
         ("Проверим звук", "Выберите удобные тон и громкость."),
         ("Скорость", "Символы передаются быстро, паузы между ними длинные. Все можно поменять позже."),
     ];
