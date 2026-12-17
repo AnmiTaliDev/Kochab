@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use rune::{App, AppSpec, Key, KeyEvent, Titlebar, Tx};
 
 use crate::audio::Speaker;
+use crate::data;
 use crate::history;
 use crate::material::Mode;
 use crate::morse;
@@ -30,8 +32,22 @@ pub enum Screen {
     Reference,
     Settings,
     About,
+    Help,
     Lesson,
 }
+
+const SECTIONS: [Screen; 8] = [
+    Screen::Today,
+    Screen::Course,
+    Screen::Practice,
+    Screen::Stats,
+    Screen::Reference,
+    Screen::Help,
+    Screen::Settings,
+    Screen::About,
+];
+
+pub const REFERENCE_COLUMNS: usize = 8;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Tab {
@@ -39,15 +55,17 @@ pub enum Tab {
     Speed,
     Lesson,
     Interface,
+    Data,
     Keys,
 }
 
 impl Tab {
-    pub const ALL: [Tab; 5] = [
+    pub const ALL: [Tab; 6] = [
         Tab::Sound,
         Tab::Speed,
         Tab::Lesson,
         Tab::Interface,
+        Tab::Data,
         Tab::Keys,
     ];
 }
@@ -59,6 +77,8 @@ pub enum Command {
     Train(Mode),
     Select(char),
     Tab(Tab),
+    AskReset(bool),
+    Reset,
 }
 
 pub struct State {
@@ -66,6 +86,9 @@ pub struct State {
     pub screen: Screen,
     pub tab: Tab,
     pub selected: Option<char>,
+    pub confirm_reset: bool,
+    pub notice: Option<String>,
+    playing: Option<(i64, Vec<synth::Beat>)>,
     pub error: Option<String>,
     pub path: Option<PathBuf>,
     speaker: Speaker,
@@ -91,6 +114,9 @@ impl State {
             screen,
             tab: Tab::Sound,
             selected: None,
+            confirm_reset: false,
+            notice: None,
+            playing: None,
             error,
             path,
             speaker: Speaker::default(),
@@ -113,6 +139,7 @@ impl State {
             Command::Act(action) => self.act(action),
             Command::Open(screen) => {
                 self.act(Action::Stop);
+                self.forget_messages();
                 self.screen = screen;
             }
             Command::Train(mode) => {
@@ -124,7 +151,16 @@ impl State {
                 self.selected = Some(symbol);
                 self.act(Action::Play(symbol));
             }
-            Command::Tab(tab) => self.tab = tab,
+            Command::Tab(tab) => {
+                self.forget_messages();
+                self.tab = tab;
+            }
+            Command::AskReset(ask) => self.confirm_reset = ask,
+            Command::Reset => {
+                self.confirm_reset = false;
+                let fresh = data::reset(&self.trainer.progress);
+                self.replace_progress(fresh);
+            }
         }
     }
 
@@ -132,6 +168,7 @@ impl State {
         self.trainer.apply(action);
         if action == Action::Stop {
             self.speaker.stop();
+            self.playing = None;
         }
         if let Some(text) = self.trainer.take_audio() {
             let mut signal = self.trainer.progress.settings.signal();
@@ -139,8 +176,9 @@ impl State {
                 signal = signal.slowed();
             }
             let pcm = synth::render(&text, signal);
-            if let Err(error) = self.speaker.play(pcm) {
-                self.error = Some(error);
+            match self.speaker.play(pcm) {
+                Ok(()) => self.playing = Some((unix_ms(), synth::beats(&text, signal))),
+                Err(error) => self.error = Some(error),
             }
         }
         if std::mem::take(&mut self.trainer.changed)
@@ -148,6 +186,56 @@ impl State {
             && let Err(error) = progress::save(path, &self.trainer.progress)
         {
             self.error = Some(error);
+        }
+    }
+
+    pub fn sounding(&self, now_ms: i64) -> (Option<(char, usize)>, Option<i64>) {
+        let Some((started, beats)) = &self.playing else {
+            return (None, None);
+        };
+        let (lit, next) = synth::sounding(beats, (now_ms - started) as f32 / 1000.0);
+        (
+            lit.map(|beat| (beat.symbol, beat.element)),
+            next.map(|seconds| started + (seconds * 1000.0).ceil() as i64),
+        )
+    }
+
+    fn forget_messages(&mut self) {
+        self.confirm_reset = false;
+        self.notice = None;
+    }
+
+    pub fn export_to(&mut self, path: &Path) {
+        match progress::save(path, &self.trainer.progress) {
+            Ok(()) => self.notice = Some(path.display().to_string()),
+            Err(error) => self.error = Some(error),
+        }
+    }
+
+    pub fn import_from(&mut self, path: &Path) {
+        match data::import(path) {
+            Ok(imported) => {
+                self.replace_progress(imported);
+                self.notice = Some(path.display().to_string());
+            }
+            Err(error) => self.error = Some(error),
+        }
+    }
+
+    fn replace_progress(&mut self, progress: Progress) {
+        let Some(path) = &self.path else {
+            return;
+        };
+        let saved = data::backup(path, &self.trainer.progress)
+            .and_then(|()| progress::save(path, &progress));
+        match saved {
+            Ok(()) => {
+                self.act(Action::Stop);
+                self.trainer = Trainer::new(progress, fastrand::Rng::new());
+                self.selected = None;
+                self.error = None;
+            }
+            Err(error) => self.error = Some(error),
         }
     }
 
@@ -174,6 +262,46 @@ impl State {
     }
 }
 
+fn unix_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .unwrap_or_default()
+}
+
+fn neighbor(state: &State, step: isize) -> Vec<Command> {
+    let order: Vec<char> = state.trainer.progress.course().order.chars().collect();
+    let current = state
+        .selected
+        .and_then(|selected| order.iter().position(|&c| c == selected))
+        .unwrap_or(0);
+    current
+        .checked_add_signed(step)
+        .and_then(|index| order.get(index))
+        .map(|&symbol| vec![Command::Select(symbol)])
+        .unwrap_or_default()
+}
+
+fn neighbor_tab(state: &State, step: isize) -> Vec<Command> {
+    let current = Tab::ALL.iter().position(|&tab| tab == state.tab);
+    current
+        .and_then(|index| index.checked_add_signed(step))
+        .and_then(|index| Tab::ALL.get(index))
+        .map(|&tab| vec![Command::Tab(tab)])
+        .unwrap_or_default()
+}
+
+fn shortcut(key: char) -> Vec<Command> {
+    if key == 'b' {
+        return vec![Command::Act(Action::Sidebar)];
+    }
+    key.to_digit(10)
+        .and_then(|digit| (digit as usize).checked_sub(1))
+        .and_then(|index| SECTIONS.get(index))
+        .map(|&screen| vec![Command::Open(screen)])
+        .unwrap_or_default()
+}
+
 fn lesson_key(state: &State, key: &Key) -> Vec<Command> {
     let act = |action| vec![Command::Act(action)];
     match key {
@@ -196,6 +324,13 @@ fn lesson_key(state: &State, key: &Key) -> Vec<Command> {
 pub fn commands(state: &State, key: &Key) -> Vec<Command> {
     match (state.screen, key) {
         (Screen::Onboarding(_), _) => Vec::new(),
+        (_, &Key::Command(key)) => shortcut(key),
+        (Screen::Settings, Key::Left) => neighbor_tab(state, -1),
+        (Screen::Settings, Key::Right) => neighbor_tab(state, 1),
+        (Screen::Reference, Key::Left) => neighbor(state, -1),
+        (Screen::Reference, Key::Right) => neighbor(state, 1),
+        (Screen::Reference, Key::Up) => neighbor(state, -(REFERENCE_COLUMNS as isize)),
+        (Screen::Reference, Key::Down) => neighbor(state, REFERENCE_COLUMNS as isize),
         (_, Key::Escape) => vec![Command::Open(Screen::Today)],
         (Screen::Lesson, _) => lesson_key(state, key),
         (Screen::Today, Key::Enter) => state
@@ -217,7 +352,7 @@ pub fn commands(state: &State, key: &Key) -> Vec<Command> {
 }
 
 fn on_key(state: &mut State, event: &KeyEvent, _: &mut Tx) -> bool {
-    if event.mods.cmd {
+    if event.mods.cmd && !matches!(event.key, Key::Command(_)) {
         return false;
     }
     if let (Screen::Onboarding(step), Key::Enter) = (state.screen, &event.key) {
@@ -238,7 +373,7 @@ fn initial() -> State {
 pub fn run() {
     rune::set_app_id(APP_ID);
     let spec = AppSpec {
-        min_size: Some((1100.0, 720.0)),
+        min_size: Some((900.0, 640.0)),
         ..AppSpec::new("Kochab", WINDOW, initial, view::view)
     };
     App::new(spec)
