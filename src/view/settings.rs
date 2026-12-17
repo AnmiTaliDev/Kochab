@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use rune::{El, col, row};
+use std::path::PathBuf;
+
+use rune::{El, FileDialogOptions, Tx, col, row};
 use rune_kit::{Kit, Slider};
 
 use super::header;
-use super::style::{BLUE, INK, button, card, heading, line, mono, note, paragraph, rgb, write};
+use super::style::{
+    BLUE, INK, button, card, heading, is_dark, line, mono, note, paragraph, plain_button, rgb,
+    write,
+};
 use crate::app::{Command, State, Tab};
 use crate::i18n::{Lang, Strings};
 use crate::trainer::{Action, Setting};
@@ -31,7 +36,7 @@ fn scale(setting: Setting) -> Scale {
 
 fn control(name: &str, setting: Setting, value: u32) -> El {
     let Scale { low, high, step } = scale(setting);
-    let mut kit = Kit::neutral(false);
+    let mut kit = Kit::neutral(is_dark());
     kit.c.bg_accent = rgb(BLUE);
     Slider::new(format!("slider-{setting:?}"), value as f32)
         .range(low as f32..=high as f32)
@@ -117,14 +122,102 @@ fn lesson(state: &State, s: &Strings) -> El {
 }
 
 fn interface(state: &State, s: &Strings) -> El {
-    let mut section = section(s.language).child(language_switch(state));
-    if let Some(path) = &state.path {
-        section = section
-            .child(line())
-            .child(note(s.progress_file))
-            .child(paragraph(path.display().to_string()));
+    let dark = state.trainer.progress.settings.dark;
+    let theme = |key: &str, name, value| {
+        button(
+            key,
+            name,
+            "",
+            dark == value,
+            Command::Act(Action::Theme(value)),
+        )
+    };
+    section(s.language)
+        .child(language_switch(state))
+        .child(line())
+        .child(heading(s.theme))
+        .child(
+            row()
+                .gap(8.0)
+                .child(theme("theme-light", s.light, false))
+                .child(theme("theme-dark", s.dark, true)),
+        )
+}
+
+fn export_button(s: &Strings) -> El {
+    plain_button("export", s.export, "", false).on_press(|_: &mut State, tx: &mut Tx| {
+        let options = FileDialogOptions {
+            file_name: Some("kochab-progress.toml".to_string()),
+            ..FileDialogOptions::default()
+        };
+        tx.save_file(options, |state: &mut State, result, _| match result {
+            Ok(Some(path)) => state.export_to(&path),
+            Ok(None) => {}
+            Err(error) => state.error = Some(error.to_string()),
+        });
+    })
+}
+
+fn import_button(s: &Strings) -> El {
+    plain_button("import", s.import, "", false).on_press(|_: &mut State, tx: &mut Tx| {
+        tx.open_file(
+            FileDialogOptions::default(),
+            |state: &mut State, result, _| match result {
+                Ok(Some(path)) => state.import_from(&path),
+                Ok(None) => {}
+                Err(error) => state.error = Some(error.to_string()),
+            },
+        );
+    })
+}
+
+fn folder_button(s: &Strings, path: PathBuf) -> El {
+    plain_button("folder", s.open_folder, "", false).on_press(
+        move |state: &mut State, tx: &mut Tx| {
+            if let Err(error) = tx.reveal_path(&path) {
+                state.error = Some(error.to_string());
+            }
+        },
+    )
+}
+
+fn data(state: &State, s: &Strings) -> El {
+    let section = section(s.data);
+    let Some(path) = &state.path else {
+        return section.child(paragraph(s.no_progress_file));
+    };
+    let mut section = section
+        .child(note(s.progress_file))
+        .child(paragraph(path.display().to_string()))
+        .child(
+            row()
+                .gap(8.0)
+                .child(export_button(s))
+                .child(import_button(s))
+                .child(folder_button(s, path.clone())),
+        )
+        .child(paragraph(s.backup_about))
+        .child(line());
+    section = if state.confirm_reset {
+        section.child(paragraph(s.reset_question)).child(
+            row()
+                .gap(8.0)
+                .child(button("reset-yes", s.reset_yes, "", true, Command::Reset))
+                .child(button(
+                    "reset-no",
+                    s.cancel,
+                    "",
+                    false,
+                    Command::AskReset(false),
+                )),
+        )
+    } else {
+        section.child(row().child(button("reset", s.reset, "", false, Command::AskReset(true))))
+    };
+    match &state.notice {
+        Some(notice) => section.child(paragraph(format!("{} {notice}", s.done_with))),
+        None => section,
     }
-    section
 }
 
 fn keys(s: &Strings) -> El {
@@ -142,7 +235,7 @@ fn keys(s: &Strings) -> El {
 }
 
 fn tabs(state: &State, s: &Strings) -> El {
-    let mut tabs = row().gap(8.0);
+    let mut tabs = row().flex_wrap().w_full().gap(8.0);
     for (tab, name) in Tab::ALL.into_iter().zip(s.tabs) {
         tabs = tabs.child(button(
             &format!("tab-{tab:?}"),
@@ -155,12 +248,13 @@ fn tabs(state: &State, s: &Strings) -> El {
     tabs
 }
 
-pub fn screen(state: &State, s: &Strings) -> El {
+pub fn screen(state: &State, s: &Strings, room: f32) -> El {
     let content = match state.tab {
         Tab::Sound => sound(state, s),
         Tab::Speed => speed(state, s),
         Tab::Lesson => lesson(state, s),
         Tab::Interface => interface(state, s),
+        Tab::Data => data(state, s),
         Tab::Keys => keys(s),
     };
     col()
@@ -169,10 +263,10 @@ pub fn screen(state: &State, s: &Strings) -> El {
         .pt(8.0)
         .gap(22.0)
         .child(header(s.settings, "", None))
-        .child(tabs(state, s))
+        .child(col().w(room.min(720.0)).child(tabs(state, s)))
         .child(
             col()
-                .w(720.0)
+                .w(room.min(720.0))
                 .child(content.key(format!("panel-{:?}", state.tab))),
         )
 }
