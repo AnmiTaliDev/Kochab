@@ -25,15 +25,6 @@ pub enum Mode {
     Weak,
 }
 
-pub const MODES: [Mode; 6] = [
-    Mode::Groups,
-    Mode::Words,
-    Mode::Phrases,
-    Mode::Callsigns,
-    Mode::Numbers,
-    Mode::Weak,
-];
-
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Lock {
     Words,
@@ -145,6 +136,15 @@ pub fn target(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const MODES: [Mode; 6] = [
+        Mode::Groups,
+        Mode::Words,
+        Mode::Phrases,
+        Mode::Callsigns,
+        Mode::Numbers,
+        Mode::Weak,
+    ];
 
     fn course(level: usize) -> Course {
         let mut course = Course {
