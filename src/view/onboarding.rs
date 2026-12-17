@@ -3,7 +3,7 @@
 use rune::{El, col, row};
 
 use super::settings::{language_switch, slider};
-use super::style::{BLUE, CARD, INK, LINE, SUB, button, plain_button, rgb, title, write};
+use super::style::{BLUE, CARD, INK, LINE, PICKED, SUB, button, plain_button, rgb, title, write};
 use crate::app::{Command, ONBOARDING_STEPS, State};
 use crate::course::Script;
 use crate::i18n::Strings;
@@ -11,11 +11,7 @@ use crate::trainer::{Action, Setting};
 
 fn choice(state: &State, key: &str, name: &str, about: &str, script: Script) -> El {
     let active = state.trainer.progress.settings.script == script;
-    let (fill, edge) = if active {
-        (0xEDF1FD, BLUE)
-    } else {
-        (CARD, LINE)
-    };
+    let (fill, edge) = if active { (PICKED, BLUE) } else { (CARD, LINE) };
     col()
         .key(key.to_string())
         .grow(1.0)

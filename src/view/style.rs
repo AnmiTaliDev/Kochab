@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use std::cell::Cell;
+
 use rune::tok::TextStyle;
 use rune::{Color, El, col, el, row, text};
 
@@ -19,6 +21,41 @@ pub const LOCKED: u32 = 0xE9EBF0;
 pub const LOCKED_INK: u32 = 0x5F6675;
 pub const SIDE_ACTIVE: u32 = 0x2A3040;
 pub const SIDE_INK: u32 = 0xC3C8D4;
+pub const ON_ACCENT: u32 = 0xFEFEFF;
+pub const SIDEBAR: u32 = 0x12151D;
+pub const STEP: u32 = 0xD5D9E1;
+pub const PICKED: u32 = 0xEDF1FD;
+
+thread_local! {
+    static DARK: Cell<bool> = const { Cell::new(false) };
+}
+
+pub fn set_dark(dark: bool) {
+    DARK.set(dark);
+}
+
+pub fn is_dark() -> bool {
+    DARK.get()
+}
+
+fn darkened(value: u32) -> u32 {
+    match value {
+        INK => 0xE8EAF0,
+        SUB => 0x9AA3B5,
+        LINE => 0x2C3240,
+        EDGE => 0x485064,
+        BLUE => 0x3D6BEB,
+        WARN => 0xF29B5C,
+        WARN_GROUND => 0x33241A,
+        GROUND => 0x0E1116,
+        CARD => 0x1A1F2A,
+        TRACK | STEP => 0x2C3240,
+        LOCKED => 0x242A36,
+        LOCKED_INK => 0x8A92A6,
+        PICKED => 0x1E2B4D,
+        other => other,
+    }
+}
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Tile {
@@ -29,7 +66,7 @@ pub enum Tile {
 }
 
 pub fn rgb(value: u32) -> Color {
-    Color::srgb(value)
+    Color::srgb(if is_dark() { darkened(value) } else { value })
 }
 
 pub fn write(content: impl Into<String>, size: f32, weight: f32, color: u32) -> El {
@@ -83,7 +120,7 @@ fn button_base(key: String, primary: bool) -> El {
 }
 
 fn button_content(base: El, title: &str, hint: &str, primary: bool) -> El {
-    let color = if primary { CARD } else { INK };
+    let color = if primary { ON_ACCENT } else { INK };
     let base = base.child(write(title, 15.0, 600.0, color));
     if hint.is_empty() {
         base
@@ -118,7 +155,7 @@ pub fn meter(fraction: f32, width: f32, color: u32) -> El {
 
 pub fn tile(symbol: impl Into<String>, kind: Tile, size: f32) -> El {
     let (fill, edge, ink) = match kind {
-        Tile::Open => (BLUE, BLUE, CARD),
+        Tile::Open => (BLUE, BLUE, ON_ACCENT),
         Tile::Weak => (WARN_GROUND, WARN, WARN),
         Tile::Next => (CARD, INK, INK),
         Tile::Locked => (LOCKED, LOCKED, LOCKED_INK),
