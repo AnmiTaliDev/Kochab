@@ -132,7 +132,6 @@ fn sidebar(state: &State, s: &Strings) -> El {
         .child(col().grow(1.0))
         .child(side_item(state, "help", s.help, Screen::Help))
         .child(side_item(state, "settings", s.settings, Screen::Settings))
-        .child(side_item(state, "about", s.about, Screen::About))
 }
 
 const SIDEBAR_WIDTH: f32 = 232.0;
@@ -161,7 +160,6 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
         Screen::Reference => reference::screen(state, s, lit, room),
         Screen::Help => help::screen(state, s, lit, room),
         Screen::Settings => settings::screen(state, s, room),
-        Screen::About => about::screen(s, room),
     };
     let mut main = col().grow(1.0).w(0.0).h_full();
     if let Some(error) = &state.error {
@@ -236,7 +234,6 @@ mod tests {
             ("stats", Screen::Stats),
             ("reference", Screen::Reference),
             ("settings", Screen::Settings),
-            ("about", Screen::About),
             ("help", Screen::Help),
             ("today", Screen::Today),
         ] {

@@ -5,11 +5,11 @@ use std::path::PathBuf;
 use rune::{El, FileDialogOptions, Tx, col, row};
 use rune_kit::{Kit, Slider};
 
-use super::header;
 use super::style::{
     BLUE, INK, button, card, heading, is_dark, line, mono, note, paragraph, plain_button, rgb,
     write,
 };
+use super::{about, header};
 use crate::app::{Command, State, Tab};
 use crate::i18n::{Lang, Strings};
 use crate::trainer::{Action, Setting};
@@ -256,6 +256,7 @@ pub fn screen(state: &State, s: &Strings, room: f32) -> El {
         Tab::Interface => interface(state, s),
         Tab::Data => data(state, s),
         Tab::Keys => keys(s),
+        Tab::About => about::panel(s),
     };
     col()
         .px(32.0)
@@ -263,7 +264,7 @@ pub fn screen(state: &State, s: &Strings, room: f32) -> El {
         .pt(8.0)
         .gap(22.0)
         .child(header(s.settings, "", None))
-        .child(col().w(room.min(720.0)).child(tabs(state, s)))
+        .child(col().w(room.min(900.0)).child(tabs(state, s)))
         .child(
             col()
                 .w(room.min(720.0))

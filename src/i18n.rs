@@ -164,7 +164,7 @@ strings! {
     progress_file: Text = "Progress file:", "Файл прогресса:";
 
     effective_speed_about: Text = "Lower it to make the pauses between symbols longer.", "Чем меньше, тем длиннее паузы между символами.";
-    tabs: [Text; 6] = ["Sound", "Speed", "Lesson", "Interface", "Data", "Keys"], ["Звук", "Скорость", "Урок", "Интерфейс", "Данные", "Клавиши"];
+    tabs: [Text; 7] = ["Sound", "Speed", "Lesson", "Interface", "Data", "Keys", "About"], ["Звук", "Скорость", "Урок", "Интерфейс", "Данные", "Клавиши", "О программе"];
     keys: Text = "Keyboard", "Клавиатура";
     shortcuts: Pairs<9> = [
         ("Enter", "Start, check, continue"),
@@ -173,7 +173,7 @@ strings! {
         ("Space", "Replay, or word gap in phrases"),
         ("Backspace", "Erase"),
         ("Esc", "Go to the Today screen"),
-        ("Ctrl+1 to Ctrl+8", "Open a section"),
+        ("Ctrl+1 to Ctrl+7", "Open a section"),
         ("Ctrl+B", "Show or hide the sidebar"),
         ("Arrows", "Settings tabs, symbols in the reference"),
     ], [
@@ -183,20 +183,15 @@ strings! {
         ("Пробел", "Повторить, а во фразах пробел между словами"),
         ("Backspace", "Стереть"),
         ("Esc", "На экран «Сегодня»"),
-        ("Ctrl+1…8", "Открыть раздел"),
+        ("Ctrl+1…7", "Открыть раздел"),
         ("Ctrl+B", "Показать или скрыть панель"),
         ("Стрелки", "Вкладки настроек, символы в справочнике"),
     ];
 
-    about: Text = "About", "О программе";
     about_app: Text = "Morse code trainer based on the Koch method.", "Тренажер приема азбуки Морзе по методу Коха.";
     version: Text = "Version", "Версия";
     copyright: Text = "Copyright", "Автор";
     license: Text = "License", "Лицензия";
-    word_lists: Text = "Word lists", "Словари";
-    russian_chants: Text = "Russian chants", "Русские напевки";
-    chants_source: Text = "Russian Wikipedia, «Азбука Морзе», CC BY-SA 4.0", "Русская Википедия, «Азбука Морзе», CC BY-SA 4.0";
-    built_with: Text = "Built with", "Сделано на";
 
     theme: Text = "Theme", "Тема";
     light: Text = "Light", "Светлая";

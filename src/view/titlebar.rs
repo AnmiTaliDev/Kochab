@@ -24,7 +24,6 @@ fn screen_name(screen: Screen, s: &Strings) -> &'static str {
         Screen::Stats => s.progress,
         Screen::Reference => s.reference,
         Screen::Settings => s.settings,
-        Screen::About => s.about,
         Screen::Help => s.help,
         Screen::Lesson => s.lesson,
     }

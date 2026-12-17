@@ -31,12 +31,11 @@ pub enum Screen {
     Stats,
     Reference,
     Settings,
-    About,
     Help,
     Lesson,
 }
 
-const SECTIONS: [Screen; 8] = [
+const SECTIONS: [Screen; 7] = [
     Screen::Today,
     Screen::Course,
     Screen::Practice,
@@ -44,7 +43,6 @@ const SECTIONS: [Screen; 8] = [
     Screen::Reference,
     Screen::Help,
     Screen::Settings,
-    Screen::About,
 ];
 
 pub const REFERENCE_COLUMNS: usize = 8;
@@ -57,16 +55,18 @@ pub enum Tab {
     Interface,
     Data,
     Keys,
+    About,
 }
 
 impl Tab {
-    pub const ALL: [Tab; 6] = [
+    pub const ALL: [Tab; 7] = [
         Tab::Sound,
         Tab::Speed,
         Tab::Lesson,
         Tab::Interface,
         Tab::Data,
         Tab::Keys,
+        Tab::About,
     ];
 }
 
