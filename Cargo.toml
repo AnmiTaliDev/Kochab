@@ -1,0 +1,14 @@
+[package]
+name = "kochab"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+authors = ["AnmiTaliDev"]
+description = "Morse code trainer based on the Koch method."
+publish = false
+
+[target.'cfg(not(windows))'.dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "10509260641a15cb507f1118f4f743701a63437d" }
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+fastrand = "2"
