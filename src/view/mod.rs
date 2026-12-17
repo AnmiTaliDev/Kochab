@@ -2,6 +2,7 @@
 
 mod about;
 mod course;
+mod help;
 mod lesson;
 mod onboarding;
 mod practice;
@@ -19,7 +20,7 @@ use crate::app::{Command, Screen, State};
 use crate::course::Script;
 use crate::i18n::{self, Strings};
 use crate::trainer::Action;
-use style::{CARD, GROUND, INK, SIDE_ACTIVE, SIDE_INK, Tile, WARN, rgb, write};
+use style::{GROUND, ON_ACCENT, SIDE_ACTIVE, SIDE_INK, SIDEBAR, Tile, WARN, rgb, set_dark, write};
 
 fn symbol_state(state: &State, index: usize, symbol: char) -> Tile {
     let course = state.trainer.progress.course();
@@ -65,7 +66,7 @@ fn side_item(state: &State, key: &str, title: &str, screen: Screen) -> El {
             title,
             15.0,
             500.0,
-            if active { CARD } else { SIDE_INK },
+            if active { ON_ACCENT } else { SIDE_INK },
         ));
     if active {
         item.fill(rgb(SIDE_ACTIVE))
@@ -89,10 +90,10 @@ fn alphabet_switch(state: &State, s: &Strings) -> El {
                 title,
                 14.0,
                 600.0,
-                if active { INK } else { SIDE_INK },
+                if active { SIDEBAR } else { SIDE_INK },
             ));
         if active {
-            choice.fill(rgb(CARD))
+            choice.fill(rgb(ON_ACCENT))
         } else {
             choice
         }
@@ -115,7 +116,7 @@ fn sidebar(state: &State, s: &Strings) -> El {
         .px(14.0)
         .py(14.0)
         .gap(4.0)
-        .fill(rgb(INK))
+        .fill(rgb(SIDEBAR))
         .child(alphabet_switch(state, s))
         .child(col().h(16.0))
         .child(side_item(state, "today", s.today, Screen::Today))
@@ -129,23 +130,38 @@ fn sidebar(state: &State, s: &Strings) -> El {
             Screen::Reference,
         ))
         .child(col().grow(1.0))
+        .child(side_item(state, "help", s.help, Screen::Help))
         .child(side_item(state, "settings", s.settings, Screen::Settings))
         .child(side_item(state, "about", s.about, Screen::About))
 }
 
+const SIDEBAR_WIDTH: f32 = 232.0;
+const SCREEN_PADDING: f32 = 64.0;
+
 pub fn view(state: &State, cx: &mut Cx<State>) -> El {
+    let settings = &state.trainer.progress.settings;
+    set_dark(settings.dark);
     let chrome = cx.chrome_insets();
-    let s = i18n::strings(state.trainer.progress.settings.lang);
+    let s = i18n::strings(settings.lang);
+    let (lit, next) = state.sounding(cx.unix_ms());
+    if let Some(at) = next {
+        cx.wake_at_unix(at);
+    }
+    let immersive = matches!(state.screen, Screen::Lesson | Screen::Onboarding(_));
+    let show_sidebar = !immersive && !settings.sidebar_hidden;
+    let side = if show_sidebar { SIDEBAR_WIDTH } else { 0.0 };
+    let room = cx.window_size().0 - side - SCREEN_PADDING;
     let content = match state.screen {
         Screen::Onboarding(step) => onboarding::screen(state, s, step),
-        Screen::Lesson => lesson::screen(state, s),
-        Screen::Today => today::screen(state, s),
+        Screen::Lesson => lesson::screen(state, s, lit),
+        Screen::Today => today::screen(state, s, room),
         Screen::Course => course::screen(state, s),
         Screen::Practice => practice::screen(state, s),
-        Screen::Stats => stats::screen(state, s),
-        Screen::Reference => reference::screen(state, s),
-        Screen::Settings => settings::screen(state, s),
-        Screen::About => about::screen(s),
+        Screen::Stats => stats::screen(state, s, room),
+        Screen::Reference => reference::screen(state, s, lit, room),
+        Screen::Help => help::screen(state, s, lit, room),
+        Screen::Settings => settings::screen(state, s, room),
+        Screen::About => about::screen(s, room),
     };
     let mut main = col().grow(1.0).w(0.0).h_full();
     if let Some(error) = &state.error {
@@ -162,12 +178,12 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
             .min_h(0.0),
     );
     let mut body = row().w_full().grow(1.0).shrink().min_h(0.0);
-    if !matches!(state.screen, Screen::Lesson | Screen::Onboarding(_)) {
+    if show_sidebar {
         body = body.child(sidebar(state, s));
     }
     let mut root = col().w_full().h_full().fill(rgb(GROUND));
     if chrome.height > 0.0 {
-        root = root.child(titlebar::titlebar(state, s, chrome.height));
+        root = root.child(titlebar::titlebar(state, s, chrome.height, !immersive));
     }
     root.child(body.child(main))
 }
@@ -221,6 +237,7 @@ mod tests {
             ("reference", Screen::Reference),
             ("settings", Screen::Settings),
             ("about", Screen::About),
+            ("help", Screen::Help),
             ("today", Screen::Today),
         ] {
             press(&mut runtime, key);
@@ -254,6 +271,30 @@ mod tests {
         ] {
             assert!(runtime.find(key).is_some(), "{key}");
         }
+    }
+
+    #[test]
+    fn shortcuts_and_the_sidebar_work() {
+        let mut runtime = runtime();
+        runtime.state.screen = Screen::Today;
+        assert_eq!(
+            commands(&runtime.state, &Key::Command('6')),
+            [Command::Open(Screen::Help)]
+        );
+        assert!(commands(&runtime.state, &Key::Command('9')).is_empty());
+        runtime.set_chrome_insets(ChromeInsets::new(0.0, 0.0, TITLEBAR_HEIGHT));
+        runtime.frame(1.0 / 60.0);
+        press(&mut runtime, "sidebar-toggle");
+        assert!(runtime.find("sidebar").is_none());
+        press(&mut runtime, "sidebar-toggle");
+        assert!(runtime.find("sidebar").is_some());
+        runtime.state.screen = Screen::Settings;
+        assert_eq!(
+            commands(&runtime.state, &Key::Right),
+            [Command::Tab(Tab::Speed)]
+        );
+        runtime.state.screen = Screen::Reference;
+        assert_eq!(commands(&runtime.state, &Key::Down), [Command::Select('P')]);
     }
 
     #[test]

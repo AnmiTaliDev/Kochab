@@ -3,8 +3,10 @@
 use rune::{El, Tx, col, el, row};
 
 use super::style::{BLUE, CARD, INK, LINE, SUB, rgb, write};
+use crate::app::Command;
 use crate::app::{Screen, State};
 use crate::i18n::Strings;
+use crate::trainer::Action;
 
 #[derive(Clone, Copy)]
 enum Control {
@@ -23,6 +25,7 @@ fn screen_name(screen: Screen, s: &Strings) -> &'static str {
         Screen::Reference => s.reference,
         Screen::Settings => s.settings,
         Screen::About => s.about,
+        Screen::Help => s.help,
         Screen::Lesson => s.lesson,
     }
 }
@@ -54,16 +57,35 @@ fn control(key: &str, control: Control) -> El {
         .child(icon)
 }
 
-pub fn titlebar(state: &State, s: &Strings, height: f32) -> El {
-    let bar = row()
+fn sidebar_toggle() -> El {
+    let mut bars = col().gap(3.0);
+    for _ in 0..3 {
+        bars = bars.child(el().w(15.0).h(2.0).fill(rgb(INK)));
+    }
+    row()
+        .key("sidebar-toggle")
+        .w(36.0)
+        .h(32.0)
+        .center()
+        .radius(8.0)
+        .on_press(|state: &mut State| state.run(Command::Act(Action::Sidebar)))
+        .child(bars)
+}
+
+pub fn titlebar(state: &State, s: &Strings, height: f32, has_sidebar: bool) -> El {
+    let mut bar = row()
         .key("titlebar")
         .w_full()
         .h(height - 1.0)
-        .pl(16.0)
+        .pl(12.0)
         .gap(10.0)
         .center_y()
         .fill(rgb(CARD))
-        .window_drag()
+        .window_drag();
+    if has_sidebar {
+        bar = bar.child(sidebar_toggle());
+    }
+    let bar = bar
         .child(logo())
         .child(write("Kochab", 15.0, 700.0, INK))
         .child(write(screen_name(state.screen, s), 14.0, 500.0, SUB))
