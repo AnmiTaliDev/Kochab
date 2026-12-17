@@ -23,6 +23,7 @@ pub struct Settings {
     pub threshold: u32,
     pub group_length: u32,
     pub groups: u32,
+    pub onboarded: bool,
 }
 
 impl Default for Settings {
@@ -37,6 +38,7 @@ impl Default for Settings {
             threshold: 90,
             group_length: 5,
             groups: 10,
+            onboarded: false,
         }
     }
 }
@@ -76,6 +78,9 @@ impl Progress {
         self.settings.repair();
         self.latin.repair(Script::Latin);
         self.cyrillic.repair(Script::Cyrillic);
+        let started =
+            !self.history.is_empty() || self.latin.introduced > 0 || self.cyrillic.introduced > 0;
+        self.settings.onboarded |= started;
     }
 
     pub fn course(&self) -> &Course {
