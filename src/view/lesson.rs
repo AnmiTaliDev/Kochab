@@ -317,6 +317,7 @@ pub fn screen(state: &State, s: &Strings) -> El {
         .h_full()
         .px(28.0)
         .pb(28.0)
+        .pt(8.0)
         .gap(20.0)
         .child(top_bar(state, s))
         .child(
