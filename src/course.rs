@@ -84,7 +84,7 @@ impl Course {
     }
 
     pub fn record(&mut self, mark: &Mark) {
-        let Some(expected) = mark.expected else {
+        let Some(expected) = mark.expected.filter(|&c| c != ' ') else {
             return;
         };
         let correct = mark.is_correct();
@@ -93,7 +93,7 @@ impl Course {
         let tally = self.tallies.entry(expected.to_string()).or_default();
         tally.heard += 1;
         tally.correct += u32::from(correct);
-        if let Some(typed) = mark.typed
+        if let Some(typed) = mark.typed.filter(|&c| c != ' ')
             && !correct
         {
             *self
@@ -103,8 +103,12 @@ impl Course {
         }
     }
 
+    pub fn error(&self, symbol: char) -> f32 {
+        self.errors.get(&symbol.to_string()).copied().unwrap_or(0.0)
+    }
+
     fn weight(&self, index: usize, symbol: char) -> f32 {
-        let error = self.errors.get(&symbol.to_string()).copied().unwrap_or(0.0);
+        let error = self.error(symbol);
         let newest = if index + 1 == self.level { 2.0 } else { 0.0 };
         1.0 + 4.0 * error + newest
     }

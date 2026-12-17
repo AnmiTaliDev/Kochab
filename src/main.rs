@@ -14,6 +14,8 @@ mod history;
 #[cfg(not(windows))]
 mod i18n;
 #[cfg(not(windows))]
+mod material;
+#[cfg(not(windows))]
 mod morse;
 #[cfg(not(windows))]
 mod progress;

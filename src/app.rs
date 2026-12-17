@@ -59,7 +59,7 @@ pub fn key_action(key: &Key) -> Vec<Action> {
         Key::Enter => vec![Action::Submit],
         Key::Backspace => vec![Action::Erase],
         Key::Escape => vec![Action::Stop],
-        Key::Text(text) if text == " " => vec![Action::Replay],
+        Key::Text(text) if text == " " => vec![Action::Space],
         Key::Text(text) => text.chars().map(Action::Type).collect(),
         _ => Vec::new(),
     }

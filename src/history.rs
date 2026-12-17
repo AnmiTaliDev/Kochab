@@ -6,7 +6,7 @@ use chrono::{Datelike, NaiveDate};
 use serde::{Deserialize, Serialize};
 
 use crate::course::Script;
-use crate::trainer::Mode;
+use crate::material::Mode;
 
 pub const KEPT_SESSIONS: usize = 2000;
 

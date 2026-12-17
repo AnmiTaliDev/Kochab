@@ -6,8 +6,8 @@ use rune::{Cx, El, col, row, text};
 use crate::app::State;
 use crate::course::{Mark, Script};
 use crate::i18n::{self, Lang, Strings};
-use crate::trainer::{Action, Mode, Phase, Setting};
-use crate::words;
+use crate::material::{MODES, Mode};
+use crate::trainer::{Action, Phase, Setting};
 
 const HEADING: TextStyle = TextStyle::new(22.0, 600.0);
 const SYMBOL: TextStyle = TextStyle::new(56.0, 600.0);
@@ -42,28 +42,21 @@ fn button(key: String, title: &str, selected: bool, action: Action, theme: &Them
 }
 
 fn toolbar(state: &State, s: &Strings, theme: &Theme) -> El {
-    let mode = state.trainer.mode;
     let settings = &state.trainer.progress.settings;
     let script = settings.script;
     let lang = settings.lang;
-    row()
+    let mut modes = row().gap(6.0);
+    for mode in MODES {
+        modes = modes.child(button(
+            format!("{mode:?}"),
+            s.mode(mode),
+            state.trainer.mode == mode,
+            Action::Mode(mode),
+            theme,
+        ));
+    }
+    let choices = row()
         .gap(6.0)
-        .center_y()
-        .child(button(
-            "groups".into(),
-            s.groups_mode,
-            mode == Mode::Groups,
-            Action::Mode(Mode::Groups),
-            theme,
-        ))
-        .child(button(
-            "words".into(),
-            s.words_mode,
-            mode == Mode::Words,
-            Action::Mode(Mode::Words),
-            theme,
-        ))
-        .child(row().w(20.0))
         .child(button(
             "latin".into(),
             s.latin,
@@ -92,27 +85,27 @@ fn toolbar(state: &State, s: &Strings, theme: &Theme) -> El {
             lang == Lang::Ru,
             Action::Lang(Lang::Ru),
             theme,
-        ))
+        ));
+    col().gap(8.0).child(modes).child(choices)
 }
 
-fn marks_row(title: &str, marks: &[Mark], typed: bool, theme: &Theme) -> El {
-    let mut line = row()
-        .gap(8.0)
-        .center_y()
-        .child(row().w(110.0).child(hint(title, theme)));
+fn marks_grid(marks: &[Mark], theme: &Theme) -> El {
+    let mut grid = row().flex_wrap().w_full().px(16.0).gap(4.0).center();
     for mark in marks {
-        let symbol = if typed { mark.typed } else { mark.expected };
         let color = if mark.is_correct() {
             theme.text
         } else {
             tok::accent(3, true)
         };
-        let cell = text(symbol.unwrap_or('·').to_string())
-            .font(ANSWER)
-            .color(color);
-        line = line.child(row().w(24.0).center().child(cell));
+        let shown = |symbol: Option<char>| symbol.unwrap_or('·').to_string();
+        let cell = col()
+            .w(22.0)
+            .center()
+            .child(text(shown(mark.expected)).font(ANSWER).color(theme.text))
+            .child(text(shown(mark.typed)).font(ANSWER).color(color));
+        grid = grid.child(cell);
     }
-    line
+    grid
 }
 
 fn card(state: &State, s: &Strings, theme: &Theme) -> El {
@@ -122,15 +115,9 @@ fn card(state: &State, s: &Strings, theme: &Theme) -> El {
     match &trainer.phase {
         Phase::Idle => {
             body = body.key("idle");
-            let available = trainer.words().len();
-            let prompt = match trainer.mode {
-                Mode::Groups => s.idle_groups,
-                Mode::Words if available < words::MINIMUM_WORDS => s.words_locked,
-                Mode::Words => s.idle_words,
-            };
-            body = body.child(label(prompt, NORMAL, theme));
-            if trainer.mode == Mode::Words {
-                body = body.child(hint(format!("{} {available}", s.words_available), theme));
+            body = body.child(label(s.idle(trainer.mode), NORMAL, theme));
+            if let Some(lock) = trainer.lock(trainer.mode) {
+                body = body.child(hint(s.lock(lock), theme));
             }
             actions = actions.child(button("start".into(), s.start, true, Action::Submit, theme));
         }
@@ -182,9 +169,7 @@ fn card(state: &State, s: &Strings, theme: &Theme) -> El {
         }
         Phase::Checked { marks, .. } => {
             body = body.key("checked");
-            body = body
-                .child(marks_row(s.sent, marks, false, theme))
-                .child(marks_row(s.received, marks, true, theme));
+            body = body.child(marks_grid(marks, theme));
             actions = actions
                 .child(button("next".into(), s.next, true, Action::Submit, theme))
                 .child(button(
@@ -235,7 +220,7 @@ fn status(state: &State, s: &Strings, theme: &Theme) -> El {
             "{} {}/{}",
             s.round, score.rounds, trainer.progress.settings.groups
         ),
-        Mode::Words => format!("{} {}", s.round, score.rounds),
+        _ => format!("{} {}", s.round, score.rounds),
     };
     col()
         .w_full()
@@ -374,7 +359,14 @@ mod tests {
     #[test]
     fn every_control_is_inside_the_window() {
         let mut runtime = runtime();
-        for key in ["groups", "ru", "start", "Groups-plus", "Level-minus"] {
+        for key in [
+            "Groups",
+            "Weak",
+            "ru",
+            "start",
+            "Groups-plus",
+            "Level-minus",
+        ] {
             let (x, y) = runtime.find(key).unwrap_or_else(|| panic!("{key}"));
             assert!(
                 x > 0.0 && x < 760.0 && y > 0.0 && y < 620.0,
@@ -393,7 +385,7 @@ mod tests {
         assert_eq!(crate::app::key_action(&Key::Enter), [Action::Submit]);
         assert_eq!(
             crate::app::key_action(&Key::Text(" ".into())),
-            [Action::Replay]
+            [Action::Space]
         );
     }
 }

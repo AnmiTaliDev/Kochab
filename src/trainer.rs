@@ -1,20 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use serde::{Deserialize, Serialize};
-
 use crate::course::{self, Mark, Script};
 use crate::history::{self, Session};
 use crate::i18n::Lang;
+use crate::material::{self, Lock, Mode};
 use crate::morse;
 use crate::progress::Progress;
-use crate::words;
-
-#[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Mode {
-    Groups,
-    Words,
-}
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Setting {
@@ -33,6 +24,7 @@ pub enum Action {
     Type(char),
     Erase,
     Submit,
+    Space,
     Replay,
     Stop,
     Mode(Mode),
@@ -112,11 +104,16 @@ impl Trainer {
         self.audio.take()
     }
 
-    pub fn words(&self) -> Vec<String> {
-        words::available(
+    pub fn lock(&self, mode: Mode) -> Option<Lock> {
+        material::target(
+            mode,
             self.progress.settings.script,
-            &self.progress.course().unlocked(),
+            self.progress.course(),
+            1,
+            "",
+            &mut fastrand::Rng::with_seed(0),
         )
+        .err()
     }
 
     pub fn apply(&mut self, action: Action) {
@@ -128,6 +125,7 @@ impl Trainer {
                 }
             }
             Action::Submit => self.submit(),
+            Action::Space => self.space(),
             Action::Replay => self.replay(),
             Action::Stop => self.phase = Phase::Idle,
             Action::Mode(mode) => {
@@ -197,6 +195,17 @@ impl Trainer {
         }
     }
 
+    fn space(&mut self) {
+        match &mut self.phase {
+            Phase::Listen { target, typed } if target.contains(' ') => {
+                if !typed.is_empty() && !typed.ends_with(' ') {
+                    typed.push(' ');
+                }
+            }
+            _ => self.replay(),
+        }
+    }
+
     fn reveal(&mut self, symbol: char, guess: Option<char>) {
         self.phase = Phase::Reveal { symbol, guess };
         self.audio = Some(format!("{symbol} {symbol} {symbol}"));
@@ -217,7 +226,7 @@ impl Trainer {
             }
             Phase::Listen { target, typed } => {
                 if !typed.is_empty() {
-                    self.check(target, &typed);
+                    self.check(target, typed.trim_end());
                 }
             }
             Phase::Checked { .. } => {
@@ -231,27 +240,28 @@ impl Trainer {
     }
 
     fn next_round(&mut self) {
-        let target = match self.mode {
-            Mode::Groups => {
-                if let Some(symbol) = self.progress.course().pending_symbol() {
-                    self.phase = Phase::Guess { symbol };
-                    self.audio = Some(format!("{symbol} {symbol} {symbol}"));
-                    return;
-                }
-                let length = self.progress.settings.group_length as usize;
-                self.progress.course().group(length, &mut self.random)
-            }
-            Mode::Words => {
-                let mut words = self.words();
-                if words.len() < words::MINIMUM_WORDS {
-                    self.phase = Phase::Idle;
-                    return;
-                }
-                if let Phase::Checked { target, .. } = &self.phase {
-                    words.retain(|word| word != target);
-                }
-                words.swap_remove(self.random.usize(..words.len()))
-            }
+        if self.mode == Mode::Groups
+            && let Some(symbol) = self.progress.course().pending_symbol()
+        {
+            self.phase = Phase::Guess { symbol };
+            self.audio = Some(format!("{symbol} {symbol} {symbol}"));
+            return;
+        }
+        let previous = match &self.phase {
+            Phase::Checked { target, .. } => target.as_str(),
+            _ => "",
+        };
+        let target = material::target(
+            self.mode,
+            self.progress.settings.script,
+            self.progress.course(),
+            self.progress.settings.group_length as usize,
+            previous,
+            &mut self.random,
+        );
+        let Ok(target) = target else {
+            self.phase = Phase::Idle;
+            return;
         };
         self.audio = Some(target.clone());
         self.phase = Phase::Listen {
@@ -377,6 +387,23 @@ mod tests {
         );
         trainer.apply(Action::Submit);
         assert_eq!(trainer.phase, Phase::Guess { symbol: 'U' });
+    }
+
+    #[test]
+    fn space_separates_words_in_phrases() {
+        let mut trainer = trainer();
+        trainer.progress.latin.level = 41;
+        trainer.apply(Action::Mode(Mode::Phrases));
+        trainer.apply(Action::Submit);
+        let phrase = target(&trainer);
+        for symbol in phrase.chars() {
+            trainer.apply(match symbol {
+                ' ' => Action::Space,
+                other => Action::Type(other),
+            });
+        }
+        trainer.apply(Action::Submit);
+        assert_eq!(trainer.score.percent(), 100);
     }
 
     #[test]

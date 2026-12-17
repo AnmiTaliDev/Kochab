@@ -128,7 +128,7 @@ pub fn save(path: &Path, progress: &Progress) -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::course::Mark;
-    use crate::trainer::Mode;
+    use crate::material::Mode;
 
     #[test]
     fn saved_progress_loads_back() {
