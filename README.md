@@ -34,6 +34,7 @@ The first run asks for the alphabet, the sound and the speed.
 | Practice | Free practice in any mode. |
 | Progress | Accuracy by day, time, weak symbols and recent sessions. |
 | Reference | Playback and chant of any symbol. |
+| About | Version, license and data sources. |
 | Settings | Sound, speed, lesson and interface language. |
 
 A lesson plays each new symbol before showing it, then plays groups of unlocked symbols. A lesson that reaches the pass threshold unlocks the next symbol.
