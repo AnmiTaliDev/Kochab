@@ -52,6 +52,8 @@ A mode is available when the unlocked symbols are enough for it.
 | Key | Action |
 | --- | --- |
 | Enter | Start, check, continue |
+| Tab | Replay |
+| Down | Replay slower |
 | Space | Replay, or word gap in phrases |
 | Backspace | Erase |
 | Esc | Go to the Today screen |
