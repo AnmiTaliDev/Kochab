@@ -84,7 +84,13 @@ fn plan(state: &State, s: &Strings) -> El {
             .child(step_row(state, s, index + 1, step));
     }
     if state.trainer.progress.history.is_empty() {
-        list = list.child(line()).child(paragraph(s.introduction));
+        list = list.child(line()).child(row().child(button(
+            "how",
+            s.how_it_works,
+            "",
+            false,
+            Command::Open(Screen::Help),
+        )));
     }
     list
 }
@@ -121,7 +127,7 @@ fn course_progress(state: &State, s: &Strings) -> El {
         )))
         .child(meter(
             course.level as f32 / course.size() as f32,
-            254.0,
+            170.0,
             BLUE,
         ))
         .child(button(
@@ -145,29 +151,36 @@ fn speed(state: &State, s: &Strings) -> El {
         .child(paragraph(s.speed_about))
 }
 
-pub fn screen(state: &State, s: &Strings) -> El {
-    let side = col()
-        .w(300.0)
-        .gap(16.0)
-        .child(streak(state, s))
-        .child(course_progress(state, s))
-        .child(speed(state, s));
+const SIDE_BY_SIDE: f32 = 780.0;
+
+pub fn screen(state: &State, s: &Strings, room: f32) -> El {
+    let cards = [streak(state, s), course_progress(state, s), speed(state, s)];
+    let panels = if room < SIDE_BY_SIDE {
+        let mut side = row().flex_wrap().w_full().gap(16.0);
+        for card in cards {
+            side = side.child(card.w((room - 16.0) / 2.0));
+        }
+        col()
+            .w_full()
+            .gap(16.0)
+            .child(plan(state, s).w_full().grow(0.0))
+            .child(side)
+    } else {
+        let mut side = col().w(300.0).gap(16.0);
+        for card in cards {
+            side = side.child(card);
+        }
+        let plan = col()
+            .grow(1.0)
+            .w(0.0)
+            .child(plan(state, s).w_full().grow(0.0));
+        row().w_full().gap(16.0).child(plan).child(side)
+    };
     col()
         .px(32.0)
         .pb(32.0)
         .pt(8.0)
         .gap(22.0)
         .child(header(s.today, s.today_about, None))
-        .child(
-            row()
-                .w_full()
-                .gap(16.0)
-                .child(
-                    col()
-                        .grow(1.0)
-                        .w(0.0)
-                        .child(plan(state, s).w_full().grow(0.0)),
-                )
-                .child(side),
-        )
+        .child(panels)
 }
