@@ -18,6 +18,8 @@ mod material;
 #[cfg(not(windows))]
 mod morse;
 #[cfg(not(windows))]
+mod plan;
+#[cfg(not(windows))]
 mod progress;
 #[cfg(not(windows))]
 mod synth;
