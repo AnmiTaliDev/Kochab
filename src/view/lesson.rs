@@ -4,8 +4,8 @@ use rune::{El, col, el, row};
 
 use super::rhythm::labelled;
 use super::style::{
-    BLUE, CARD, INK, LINE, SUB, Tile, WARN, WARN_GROUND, button, heading, mono, note, rgb, tile,
-    write,
+    BLUE, CARD, INK, LINE, STEP, SUB, Tile, WARN, WARN_GROUND, button, heading, mono, note, rgb,
+    tile, write,
 };
 use crate::app::{Command, Screen, State};
 use crate::course::Mark;
@@ -13,7 +13,8 @@ use crate::i18n::{Lang, Strings};
 use crate::material::Mode;
 use crate::trainer::{Action, Phase};
 
-const TRACK: u32 = 0xD5D9E1;
+type Lit = Option<(char, usize)>;
+
 const MISSED_SHOWN: usize = 4;
 const WAVE: [f32; 7] = [28.0, 52.0, 84.0, 108.0, 84.0, 52.0, 28.0];
 
@@ -30,7 +31,7 @@ fn stepper(state: &State, s: &Strings) -> El {
     let current = stage(&state.trainer.phase);
     let mut steps = row().gap(8.0);
     for (index, name) in s.steps.iter().enumerate() {
-        let fill = if index <= current { BLUE } else { TRACK };
+        let fill = if index <= current { BLUE } else { STEP };
         let (color, weight) = if index == current {
             (INK, 600.0)
         } else {
@@ -39,7 +40,7 @@ fn stepper(state: &State, s: &Strings) -> El {
         steps = steps.child(
             col()
                 .gap(6.0)
-                .child(el().w(130.0).h(6.0).radius(3.0).fill(rgb(fill)))
+                .child(el().w(100.0).h(6.0).radius(3.0).fill(rgb(fill)))
                 .child(write(*name, 13.0, weight, color)),
         );
     }
@@ -156,7 +157,7 @@ fn pairs(marks: &[Mark]) -> El {
     pairs
 }
 
-fn missed(lang: Lang, s: &Strings, marks: &[Mark]) -> El {
+fn missed(lang: Lang, s: &Strings, marks: &[Mark], lit: Lit) -> El {
     let mut symbols: Vec<char> = marks
         .iter()
         .filter(|mark| !mark.is_correct())
@@ -170,12 +171,12 @@ fn missed(lang: Lang, s: &Strings, marks: &[Mark]) -> El {
         list = list.child(note(s.missed_chants));
     }
     for symbol in symbols.into_iter().take(MISSED_SHOWN) {
-        list = list.child(labelled(lang, symbol));
+        list = list.child(labelled(lang, symbol, lit));
     }
     list
 }
 
-fn reveal(lang: Lang, s: &Strings, symbol: char, guess: Option<char>) -> (El, El) {
+fn reveal(lang: Lang, s: &Strings, symbol: char, guess: Option<char>, lit: Lit) -> (El, El) {
     let answer = |name: &str, c: char, kind, size| {
         col()
             .gap(10.0)
@@ -218,9 +219,9 @@ fn reveal(lang: Lang, s: &Strings, symbol: char, guess: Option<char>) -> (El, El
                 Action::PlayPair(wrong, symbol),
             ));
     }
-    let mut chants = col().gap(12.0).child(labelled(lang, symbol));
+    let mut chants = col().gap(12.0).child(labelled(lang, symbol, lit));
     if let Some(wrong) = wrong {
-        chants = chants.child(labelled(lang, wrong));
+        chants = chants.child(labelled(lang, wrong, lit));
     }
     let center = col()
         .w_full()
@@ -229,14 +230,13 @@ fn reveal(lang: Lang, s: &Strings, symbol: char, guess: Option<char>) -> (El, El
         .child(shown)
         .child(heading(verdict))
         .child(chants)
-        .child(note(s.chant_about))
         .child(listen);
     let footer =
         repeat(row().gap(12.0), s).child(act("next", s.to_groups, "Enter", true, Action::Submit));
     (center, footer)
 }
 
-fn done(state: &State, s: &Strings, percent: u32, unlocked: Option<char>) -> (El, El) {
+fn done(state: &State, s: &Strings, percent: u32, unlocked: Option<char>, lit: Lit) -> (El, El) {
     let threshold = state.trainer.progress.settings.threshold;
     let result = match unlocked {
         Some(symbol) => format!("{} {symbol}", s.unlocked),
@@ -285,15 +285,15 @@ fn done(state: &State, s: &Strings, percent: u32, unlocked: Option<char>) -> (El
         center = center.child(
             col()
                 .gap(12.0)
-                .child(labelled(lang, sent))
-                .child(labelled(lang, typed)),
+                .child(labelled(lang, sent, lit))
+                .child(labelled(lang, typed, lit)),
         );
     }
     center = center.child(actions);
     (center, button("next", title, "Enter", true, next))
 }
 
-fn exercise(state: &State, s: &Strings) -> (El, El) {
+fn exercise(state: &State, s: &Strings, lit: Lit) -> (El, El) {
     let trainer = &state.trainer;
     let center = col().w_full().gap(22.0).center();
     let footer = row().gap(12.0);
@@ -316,7 +316,7 @@ fn exercise(state: &State, s: &Strings) -> (El, El) {
             repeat(footer, s).child(act("show", s.show, "Enter", true, Action::Submit)),
         ),
         Phase::Reveal { symbol, guess } => {
-            reveal(trainer.progress.settings.lang, s, *symbol, *guess)
+            reveal(trainer.progress.settings.lang, s, *symbol, *guess, lit)
         }
         Phase::Listen { target, typed } => {
             let mut center = center;
@@ -346,15 +346,15 @@ fn exercise(state: &State, s: &Strings) -> (El, El) {
             center
                 .child(note(format!("{} / {}", s.sent, s.received)))
                 .child(pairs(marks))
-                .child(missed(trainer.progress.settings.lang, s, marks)),
+                .child(missed(trainer.progress.settings.lang, s, marks, lit)),
             repeat(footer, s).child(act("next", s.next, "Enter", true, Action::Submit)),
         ),
-        Phase::Done { percent, unlocked } => done(state, s, *percent, *unlocked),
+        Phase::Done { percent, unlocked } => done(state, s, *percent, *unlocked, lit),
     }
 }
 
-pub fn screen(state: &State, s: &Strings) -> El {
-    let (center, footer) = exercise(state, s);
+pub fn screen(state: &State, s: &Strings, lit: Lit) -> El {
+    let (center, footer) = exercise(state, s, lit);
     let phase = stage(&state.trainer.phase);
     col()
         .h_full()
