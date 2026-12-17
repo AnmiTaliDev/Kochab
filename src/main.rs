@@ -16,6 +16,8 @@ mod progress;
 #[cfg(not(windows))]
 mod synth;
 #[cfg(not(windows))]
+mod trainer;
+#[cfg(not(windows))]
 mod words;
 
 fn main() {}
