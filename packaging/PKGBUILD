@@ -1,0 +1,27 @@
+# Maintainer: AnmiTaliDev
+pkgname=kochab
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Morse code trainer based on the Koch method"
+arch=('x86_64' 'aarch64')
+license=('GPL-3.0-only' 'CC-BY-SA-4.0')
+options=('!debug')
+depends=('alsa-lib' 'gcc-libs' 'glibc' 'libxkbcommon' 'wayland')
+makedepends=('rustup')
+optdepends=('libpulse: sound through PulseAudio or PipeWire'
+            'vulkan-driver: GPU rendering')
+
+build() {
+  cd "$startdir/.."
+  CARGO_TARGET_DIR="$srcdir/target" cargo build --release --locked
+}
+
+package() {
+  cd "$startdir/.."
+  install -Dm755 "$srcdir/target/release/kochab" "$pkgdir/usr/bin/kochab"
+  install -Dm644 packaging/dev.anmitali.Kochab.desktop \
+    "$pkgdir/usr/share/applications/dev.anmitali.Kochab.desktop"
+  install -Dm644 packaging/dev.anmitali.Kochab.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/dev.anmitali.Kochab.svg"
+  install -Dm644 words/LICENSE "$pkgdir/usr/share/licenses/$pkgname/CC-BY-SA-4.0"
+}

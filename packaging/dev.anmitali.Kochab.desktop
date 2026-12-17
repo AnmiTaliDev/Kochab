@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Kochab
+GenericName=Morse Code Trainer
+GenericName[ru]=Тренажер азбуки Морзе
+Comment=Learn to receive Morse code by ear
+Comment[ru]=Обучение приему азбуки Морзе на слух
+Exec=kochab
+Icon=dev.anmitali.Kochab
+Terminal=false
+Categories=Education;Network;HamRadio;
+Keywords=morse;cw;koch;radio;
+Keywords[ru]=морзе;радио;кох;
+StartupWMClass=dev.anmitali.Kochab
