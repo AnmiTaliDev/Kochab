@@ -3,4 +3,7 @@
 #[cfg(windows)]
 compile_error!("Решено не поддерживать легаси слоп");
 
+#[cfg(not(windows))]
+mod morse;
+
 fn main() {}
