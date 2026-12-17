@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use std::collections::BTreeMap;
 use std::time::Instant;
 
 use crate::course::{self, Mark, Script};
@@ -8,6 +9,7 @@ use crate::i18n::Lang;
 use crate::material::{self, Lock, Mode};
 use crate::morse;
 use crate::progress::Progress;
+use crate::words;
 
 const IDLE_LIMIT_SECONDS: u32 = 120;
 
@@ -31,12 +33,15 @@ pub enum Action {
     Space,
     Replay,
     Play(char),
+    PlayPair(char, char),
+    PlayWord(char),
     Test,
     Stop,
     Mode(Mode),
     Script(Script),
     Lang(Lang),
-    Adjust(Setting, i32),
+    Set(Setting, u32),
+    FinishOnboarding,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -85,12 +90,10 @@ pub struct Trainer {
     pub changed: bool,
     session: Option<usize>,
     clock: Option<Instant>,
+    mistakes: BTreeMap<(char, char), u32>,
+    pub last_marks: Vec<Mark>,
     audio: Option<String>,
     random: fastrand::Rng,
-}
-
-fn step(value: u32, delta: i32, size: u32) -> u32 {
-    value.saturating_add_signed(delta * size as i32)
 }
 
 impl Trainer {
@@ -104,6 +107,8 @@ impl Trainer {
             changed: false,
             session: None,
             clock: None,
+            mistakes: BTreeMap::new(),
+            last_marks: Vec::new(),
             audio: None,
             random,
         }
@@ -137,6 +142,15 @@ impl Trainer {
             Action::Space => self.space(),
             Action::Replay => self.replay(),
             Action::Play(symbol) => self.play(morse::normalize(symbol)),
+            Action::PlayPair(first, second) => {
+                self.audio = Some(format!("{first} {second} {first} {second}"));
+            }
+            Action::PlayWord(symbol) => {
+                let found = self.words_with(symbol);
+                if !found.is_empty() {
+                    self.audio = Some(found[self.random.usize(..found.len())].clone());
+                }
+            }
             Action::Test => {
                 self.audio = Some(
                     match self.progress.settings.script {
@@ -160,7 +174,11 @@ impl Trainer {
                 self.progress.settings.lang = lang;
                 self.changed = true;
             }
-            Action::Adjust(setting, delta) => self.adjust(setting, delta),
+            Action::Set(setting, value) => self.set(setting, value),
+            Action::FinishOnboarding => {
+                self.progress.settings.onboarded = true;
+                self.changed = true;
+            }
         }
     }
 
@@ -173,23 +191,36 @@ impl Trainer {
         self.score = Score::default();
         self.session = None;
         self.clock = None;
+        self.mistakes.clear();
+        self.last_marks.clear();
     }
 
-    fn adjust(&mut self, setting: Setting, delta: i32) {
+    pub fn lesson_confusion(&self) -> Option<(char, char)> {
+        self.mistakes
+            .iter()
+            .max_by_key(|&(_, &times)| times)
+            .map(|(&pair, _)| pair)
+    }
+
+    pub fn words_with(&self, symbol: char) -> Vec<String> {
+        let unlocked = self.progress.course().unlocked();
+        let mut found = words::words(self.progress.settings.script, &unlocked);
+        found.retain(|word| word.contains(symbol));
+        found
+    }
+
+    fn set(&mut self, setting: Setting, value: u32) {
         let settings = &mut self.progress.settings;
         match setting {
-            Setting::CharSpeed => settings.char_wpm = step(settings.char_wpm, delta, 1),
-            Setting::EffectiveSpeed => {
-                settings.effective_wpm = step(settings.effective_wpm, delta, 1);
-            }
-            Setting::Tone => settings.tone_hz = step(settings.tone_hz, delta, 50),
-            Setting::Volume => settings.volume = step(settings.volume, delta, 10),
-            Setting::Threshold => settings.threshold = step(settings.threshold, delta, 5),
-            Setting::GroupLength => settings.group_length = step(settings.group_length, delta, 1),
-            Setting::Groups => settings.groups = step(settings.groups, delta, 1),
+            Setting::CharSpeed => settings.char_wpm = value,
+            Setting::EffectiveSpeed => settings.effective_wpm = value,
+            Setting::Tone => settings.tone_hz = value,
+            Setting::Volume => settings.volume = value,
+            Setting::Threshold => settings.threshold = value,
+            Setting::GroupLength => settings.group_length = value,
+            Setting::Groups => settings.groups = value,
             Setting::Level => {
-                let course = self.progress.course_mut();
-                course.level = course.level.saturating_add_signed(delta as isize);
+                self.progress.course_mut().level = value as usize;
                 self.reset();
             }
         }
@@ -301,12 +332,20 @@ impl Trainer {
         let marks = course::align(&target, typed);
         for mark in &marks {
             self.progress.course_mut().record(mark);
+            if let (Some(expected), Some(typed)) = (mark.expected, mark.typed)
+                && expected != typed
+                && expected != ' '
+                && typed != ' '
+            {
+                *self.mistakes.entry((expected, typed)).or_insert(0) += 1;
+            }
         }
         let now = Instant::now();
         if let Some(previous) = self.clock.replace(now) {
             let spent = now.duration_since(previous).as_secs() as u32;
             self.score.seconds += spent.min(IDLE_LIMIT_SECONDS);
         }
+        self.last_marks = marks.clone();
         self.score.rounds += 1;
         self.score.correct += marks.iter().filter(|m| m.is_correct()).count() as u32;
         self.score.total += marks.len() as u32;
