@@ -42,7 +42,6 @@ strings! {
     new_symbol_about: Text = "Hear a new symbol, guess it, see its chant, then type groups.", "Услышать новый символ, угадать, увидеть напевку, потом набирать группы.";
     words_step: Text = "Words by ear", "Слова на слух";
     rounds: Text = "Rounds:", "Раундов:";
-    introduction: Text = "A new symbol is played before it is shown. Guess it, then you see the letter and its chant. Then groups are played: type what you hear. A lesson with enough accuracy opens the next symbol.", "Новый символ сначала звучит без подписи. Угадайте его, потом увидите букву и напевку. Дальше идут группы: печатайте то, что слышите. Урок с достаточной точностью открывает следующий символ.";
     streak: Text = "Days in a row", "Дней подряд";
     unlocked_count: Text = "Symbols:", "Символов:";
     open_course: Text = "Open the course map", "Открыть карту курса";
@@ -143,7 +142,6 @@ strings! {
     no_data: Text = "No sessions yet.", "Занятий пока нет.";
 
     reference_hint: Text = "Click a symbol or press its key to hear it.", "Нажмите на символ или на его клавишу, чтобы услышать.";
-    chant_about: Text = "Say it in rhythm with the signal: a long bar is a long sound, a short bar is a short one.", "Напевайте вместе с сигналом: длинная полоска это долгий слог и долгий звук, короткая это короткий.";
     missed_chants: Text = "How the missed symbols sound:", "Как звучат пропущенные символы:";
     selected: Text = "Selected", "Выбран";
     listen_in_word: Text = "Listen in a word", "Слушать в слове";
@@ -166,15 +164,18 @@ strings! {
     progress_file: Text = "Progress file:", "Файл прогресса:";
 
     effective_speed_about: Text = "Lower it to make the pauses between symbols longer.", "Чем меньше, тем длиннее паузы между символами.";
-    tabs: [Text; 5] = ["Sound", "Speed", "Lesson", "Interface", "Keys"], ["Звук", "Скорость", "Урок", "Интерфейс", "Клавиши"];
+    tabs: [Text; 6] = ["Sound", "Speed", "Lesson", "Interface", "Data", "Keys"], ["Звук", "Скорость", "Урок", "Интерфейс", "Данные", "Клавиши"];
     keys: Text = "Keyboard", "Клавиатура";
-    shortcuts: Pairs<6> = [
+    shortcuts: Pairs<9> = [
         ("Enter", "Start, check, continue"),
         ("Tab", "Replay"),
         ("Down", "Replay slower"),
         ("Space", "Replay, or word gap in phrases"),
         ("Backspace", "Erase"),
         ("Esc", "Go to the Today screen"),
+        ("Ctrl+1 to Ctrl+8", "Open a section"),
+        ("Ctrl+B", "Show or hide the sidebar"),
+        ("Arrows", "Settings tabs, symbols in the reference"),
     ], [
         ("Enter", "Начать, проверить, дальше"),
         ("Tab", "Повторить"),
@@ -182,6 +183,9 @@ strings! {
         ("Пробел", "Повторить, а во фразах пробел между словами"),
         ("Backspace", "Стереть"),
         ("Esc", "На экран «Сегодня»"),
+        ("Ctrl+1…8", "Открыть раздел"),
+        ("Ctrl+B", "Показать или скрыть панель"),
+        ("Стрелки", "Вкладки настроек, символы в справочнике"),
     ];
 
     about: Text = "About", "О программе";
@@ -193,6 +197,37 @@ strings! {
     russian_chants: Text = "Russian chants", "Русские напевки";
     chants_source: Text = "Russian Wikipedia, «Азбука Морзе», CC BY-SA 4.0", "Русская Википедия, «Азбука Морзе», CC BY-SA 4.0";
     built_with: Text = "Built with", "Сделано на";
+
+    theme: Text = "Theme", "Тема";
+    light: Text = "Light", "Светлая";
+    dark: Text = "Dark", "Темная";
+    data: Text = "Data", "Данные";
+    export: Text = "Export", "Экспорт";
+    import: Text = "Import", "Импорт";
+    open_folder: Text = "Show in folder", "Показать в папке";
+    backup_about: Text = "Before an import or a reset the current progress is copied to progress.toml.bak.", "Перед импортом и сбросом текущий прогресс копируется в progress.toml.bak.";
+    reset: Text = "Reset progress", "Сбросить прогресс";
+    reset_question: Text = "Reset the course, statistics and history of both alphabets? Settings are kept.", "Сбросить курс, статистику и историю обоих алфавитов? Настройки останутся.";
+    reset_yes: Text = "Reset", "Сбросить";
+    cancel: Text = "Cancel", "Отмена";
+    done_with: Text = "Done:", "Готово:";
+    no_progress_file: Text = "The progress file is not available.", "Файл прогресса недоступен.";
+
+    help: Text = "Help", "Помощь";
+    how_it_works: Text = "How it works", "Как это устроено";
+    help_topics: Pairs<5> = [
+        ("Koch method", "Symbols are sent at full speed from the start. You begin with two and get one more each time a lesson reaches the pass threshold."),
+        ("Farnsworth timing", "Each symbol sounds at the character speed. The pauses between symbols are stretched down to the effective speed."),
+        ("Guess, then check", "A new symbol is played before it is shown. Guess it, then you see the letter and its chant. After that, groups are played and you type what you hear."),
+        ("Words", "When enough symbols are open, listen to words. The aim is to hear a word as one sound."),
+        ("Chants", "Say the chant in rhythm with the signal: a long bar is a long sound, a short bar is a short one. The syllable that is sounding is highlighted. Chants help at the start, try to do without them over time."),
+    ], [
+        ("Метод Коха", "Символы сразу передаются на полной скорости. Начинаете с двух и получаете еще один, когда урок проходит порог."),
+        ("Метод Фарнсворта", "Каждый символ звучит на скорости символа. Паузы между символами растянуты до эффективной скорости."),
+        ("Угадайте, потом проверьте", "Новый символ сначала звучит без подписи. Угадайте его, потом увидите букву и напевку. Дальше идут группы: печатайте то, что слышите."),
+        ("Слова", "Когда открыто достаточно символов, слушайте слова. Цель: слышать слово одним звуком."),
+        ("Напевки", "Напевайте вместе с сигналом: длинная полоска это долгий звук, короткая это короткий. Звучащий слог подсвечивается. Напевки помогают на старте, со временем старайтесь обходиться без них."),
+    ];
 
     step: Text = "Step", "Шаг";
     onboarding: Pairs<3> = [
