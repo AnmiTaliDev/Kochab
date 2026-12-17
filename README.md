@@ -33,7 +33,7 @@ The first run asks for the alphabet, the sound and the speed.
 | Course | The symbol order in five stages. |
 | Practice | Free practice in any mode. |
 | Progress | Accuracy by day, time, weak symbols and recent sessions. |
-| Reference | Playback of any symbol. |
+| Reference | Playback and chant of any symbol. |
 | Settings | Sound, speed, lesson and interface language. |
 
 A lesson plays each new symbol before showing it, then plays groups of unlocked symbols. A lesson that reaches the pass threshold unlocks the next symbol.
@@ -64,8 +64,12 @@ Settings, progress and history are stored in `$XDG_DATA_HOME/kochab/progress.tom
 
 Linux only. The build fails on Windows.
 
+## Acknowledgments
+
+The Russian chants in `words/chants.txt` are taken from the Russian Wikipedia article [Азбука Морзе](https://ru.wikipedia.org/wiki/Азбука_Морзе), CC BY-SA 4.0.
+
 ## License
 
 Copyright (C) AnmiTaliDev.
 
-The program is licensed under [GPL-3.0-only](LICENSE). The word and phrase lists in `words/` are licensed under [CC BY-SA 4.0](words/LICENSE).
+The program is licensed under [GPL-3.0-only](LICENSE). The word, phrase and chant lists in `words/` are licensed under [CC BY-SA 4.0](words/LICENSE).
