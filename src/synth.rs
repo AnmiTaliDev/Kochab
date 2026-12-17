@@ -69,24 +69,73 @@ fn tone(pcm: &mut Vec<f32>, seconds: f32, signal: Signal) {
     }
 }
 
-fn keyed(pcm: &mut Vec<f32>, text: &str, signal: Signal) {
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Beat {
+    pub start: f32,
+    pub end: f32,
+    pub symbol: char,
+    pub element: usize,
+}
+
+fn schedule(text: &str, signal: Signal) -> Vec<Beat> {
     let timing = timing(signal);
+    let mut beats = Vec::new();
+    let mut clock = 0.0;
     for (word_index, word) in text.split_whitespace().enumerate() {
         if word_index > 0 {
-            silence(pcm, timing.word_gap);
+            clock += timing.word_gap;
         }
-        for (symbol_index, code) in word.chars().filter_map(morse::code).enumerate() {
+        let symbols = word
+            .chars()
+            .filter_map(|symbol| morse::code(symbol).map(|code| (symbol, code)));
+        for (symbol_index, (symbol, code)) in symbols.enumerate() {
             if symbol_index > 0 {
-                silence(pcm, timing.char_gap);
+                clock += timing.char_gap;
             }
-            for (element_index, element) in code.chars().enumerate() {
-                if element_index > 0 {
-                    silence(pcm, timing.dot);
+            for (element, signal) in code.chars().enumerate() {
+                if element > 0 {
+                    clock += timing.dot;
                 }
-                let units = if element == '-' { 3.0 } else { 1.0 };
-                tone(pcm, units * timing.dot, signal);
+                let units = if signal == '-' { 3.0 } else { 1.0 };
+                let end = clock + units * timing.dot;
+                beats.push(Beat {
+                    start: clock,
+                    end,
+                    symbol,
+                    element,
+                });
+                clock = end;
             }
         }
+    }
+    beats
+}
+
+pub fn beats(text: &str, signal: Signal) -> Vec<Beat> {
+    let mut beats = schedule(text, signal);
+    for beat in &mut beats {
+        beat.start += LEAD_SECONDS;
+        beat.end += LEAD_SECONDS;
+    }
+    beats
+}
+
+pub fn sounding(beats: &[Beat], seconds: f32) -> (Option<Beat>, Option<f32>) {
+    let lit = beats
+        .iter()
+        .find(|beat| beat.start <= seconds && seconds < beat.end);
+    let next = beats
+        .iter()
+        .flat_map(|beat| [beat.start, beat.end])
+        .find(|&edge| edge > seconds);
+    (lit.copied(), next)
+}
+
+fn keyed(pcm: &mut Vec<f32>, text: &str, signal: Signal) {
+    let origin = pcm.len();
+    for beat in schedule(text, signal) {
+        pcm.resize(origin + samples_in(beat.start), 0.0);
+        tone(pcm, beat.end - beat.start, signal);
     }
 }
 
@@ -112,6 +161,22 @@ mod tests {
         let mut pcm = Vec::new();
         keyed(&mut pcm, "PARIS", signal);
         pcm.len() as f32 / SAMPLE_RATE as f32 + timing(signal).word_gap
+    }
+
+    #[test]
+    fn the_sounding_element_follows_the_clock() {
+        let signal = Signal {
+            char_wpm: 20,
+            effective_wpm: 20,
+            tone_hz: 600,
+            volume: 50,
+        };
+        let beats = beats("A", signal);
+        let (before, next) = sounding(&beats, 0.0);
+        assert_eq!((before, next), (None, Some(beats[0].start)));
+        let (dash, _) = sounding(&beats, beats[1].start);
+        assert_eq!(dash.map(|beat| beat.element), Some(1));
+        assert_eq!(sounding(&beats, 5.0), (None, None));
     }
 
     #[test]
