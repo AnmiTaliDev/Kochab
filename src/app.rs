@@ -13,6 +13,8 @@ use crate::view;
 
 pub const WINDOW: (f32, f32) = (960.0, 720.0);
 
+const APP_ID: &str = "dev.anmitali.Kochab";
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Screen {
     Home,
@@ -126,6 +128,7 @@ fn initial() -> State {
 }
 
 pub fn run() {
+    rune::set_app_id(APP_ID);
     let spec = AppSpec {
         min_size: Some((900.0, 640.0)),
         ..AppSpec::new("Kochab", WINDOW, initial, view::view)
