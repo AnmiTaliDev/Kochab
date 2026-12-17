@@ -18,6 +18,16 @@ pub struct Signal {
     pub volume: u32,
 }
 
+impl Signal {
+    pub fn slowed(self) -> Signal {
+        Signal {
+            char_wpm: (self.char_wpm * 3 / 5).max(5),
+            effective_wpm: (self.effective_wpm * 3 / 5).max(3),
+            ..self
+        }
+    }
+}
+
 struct Timing {
     dot: f32,
     char_gap: f32,

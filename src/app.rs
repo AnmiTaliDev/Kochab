@@ -110,7 +110,11 @@ impl State {
             self.speaker.stop();
         }
         if let Some(text) = self.trainer.take_audio() {
-            let pcm = synth::render(&text, self.trainer.progress.settings.signal());
+            let mut signal = self.trainer.progress.settings.signal();
+            if matches!(action, Action::ReplaySlow | Action::PlaySlow(_)) {
+                signal = signal.slowed();
+            }
+            let pcm = synth::render(&text, signal);
             if let Err(error) = self.speaker.play(pcm) {
                 self.error = Some(error);
             }
@@ -154,6 +158,8 @@ fn lesson_key(state: &State, key: &Key) -> Vec<Command> {
         }
         Key::Enter => act(Action::Submit),
         Key::Backspace => act(Action::Erase),
+        Key::Tab => act(Action::Replay),
+        Key::Down => act(Action::ReplaySlow),
         Key::Text(text) if text == " " => act(Action::Space),
         Key::Text(text) => text
             .chars()

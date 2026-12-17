@@ -32,7 +32,9 @@ pub enum Action {
     Submit,
     Space,
     Replay,
+    ReplaySlow,
     Play(char),
+    PlaySlow(char),
     PlayPair(char, char),
     PlayWord(char),
     Test,
@@ -140,8 +142,10 @@ impl Trainer {
             }
             Action::Submit => self.submit(),
             Action::Space => self.space(),
-            Action::Replay => self.replay(),
-            Action::Play(symbol) => self.play(morse::normalize(symbol)),
+            Action::Replay | Action::ReplaySlow => self.replay(),
+            Action::Play(symbol) | Action::PlaySlow(symbol) => {
+                self.play(morse::normalize(symbol));
+            }
             Action::PlayPair(first, second) => {
                 self.audio = Some(format!("{first} {second} {first} {second}"));
             }
@@ -394,8 +398,8 @@ impl Trainer {
             Phase::Guess { symbol } | Phase::Reveal { symbol, .. } => {
                 Some(format!("{symbol} {symbol} {symbol}"))
             }
-            Phase::Checked { target, .. } => Some(target.clone()),
-            Phase::Idle | Phase::Listen { .. } | Phase::Done { .. } => None,
+            Phase::Listen { target, .. } | Phase::Checked { target, .. } => Some(target.clone()),
+            Phase::Idle | Phase::Done { .. } => None,
         };
     }
 }
@@ -406,6 +410,24 @@ mod tests {
 
     fn trainer() -> Trainer {
         Trainer::new(Progress::default(), fastrand::Rng::with_seed(1))
+    }
+
+    #[test]
+    fn a_group_can_be_repeated_while_listening() {
+        let mut trainer = trainer();
+        for _ in 0..8 {
+            if !matches!(trainer.phase, Phase::Listen { .. }) {
+                trainer.apply(Action::Submit);
+            }
+        }
+        let Phase::Listen { target, .. } = trainer.phase.clone() else {
+            panic!("{:?}", trainer.phase);
+        };
+        trainer.take_audio();
+        for action in [Action::Replay, Action::ReplaySlow] {
+            trainer.apply(action);
+            assert_eq!(trainer.take_audio(), Some(target.clone()));
+        }
     }
 
     fn type_text(trainer: &mut Trainer, text: &str) {
