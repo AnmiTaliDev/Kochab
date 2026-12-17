@@ -56,6 +56,13 @@ fn detail(state: &State, s: &Strings, symbol: char) -> El {
             "",
             true,
             Command::Act(Action::Play(symbol)),
+        ))
+        .child(button(
+            "listen-slow",
+            s.slower,
+            "",
+            false,
+            Command::Act(Action::PlaySlow(symbol)),
         ));
     if !state.trainer.words_with(symbol).is_empty() {
         detail = detail.child(button(

@@ -103,7 +103,7 @@ strings! {
     check: Text = "Check", "Проверить";
     erase: Text = "Erase", "Стереть";
     replay: Text = "Replay", "Повторить";
-    space_key: Text = "Space", "Пробел";
+    slower: Text = "Slower", "Медленнее";
     show: Text = "Show the answer", "Показать ответ";
     guess_question: Text = "What do you think this is?", "Как думаешь, что это?";
     guess_prompt: Text = "Press any key with your guess. A wrong guess helps too.", "Нажми любую клавишу с догадкой. Ошибаться здесь нормально.";

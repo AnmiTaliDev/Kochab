@@ -101,6 +101,12 @@ fn act(key: &str, title: &str, hint: &str, primary: bool, action: Action) -> El 
     button(key, title, hint, primary, Command::Act(action))
 }
 
+fn repeat(footer: El, s: &Strings) -> El {
+    footer
+        .child(act("replay", s.replay, "Tab", false, Action::Replay))
+        .child(act("slow", s.slower, "↓", false, Action::ReplaySlow))
+}
+
 fn cells(typed: &str, length: usize) -> El {
     let mut cells = row().gap(10.0);
     let filled = typed.chars().count();
@@ -225,7 +231,8 @@ fn reveal(lang: Lang, s: &Strings, symbol: char, guess: Option<char>) -> (El, El
         .child(chants)
         .child(note(s.chant_about))
         .child(listen);
-    let footer = act("next", s.to_groups, "Enter", true, Action::Submit);
+    let footer =
+        repeat(row().gap(12.0), s).child(act("next", s.to_groups, "Enter", true, Action::Submit));
     (center, footer)
 }
 
@@ -306,9 +313,7 @@ fn exercise(state: &State, s: &Strings) -> (El, El) {
                 .child(speaker())
                 .child(write(s.guess_question, 30.0, 700.0, INK))
                 .child(note(s.guess_prompt)),
-            footer
-                .child(act("replay", s.replay, s.space_key, false, Action::Replay))
-                .child(act("show", s.show, "Enter", true, Action::Submit)),
+            repeat(footer, s).child(act("show", s.show, "Enter", true, Action::Submit)),
         ),
         Phase::Reveal { symbol, guess } => {
             reveal(trainer.progress.settings.lang, s, *symbol, *guess)
@@ -332,7 +337,7 @@ fn exercise(state: &State, s: &Strings) -> (El, El) {
             };
             (
                 center.child(note(s.keep_going)),
-                footer
+                repeat(footer, s)
                     .child(act("erase", s.erase, "Backspace", false, Action::Erase))
                     .child(act("check", s.check, "Enter", true, Action::Submit)),
             )
@@ -342,9 +347,7 @@ fn exercise(state: &State, s: &Strings) -> (El, El) {
                 .child(note(format!("{} / {}", s.sent, s.received)))
                 .child(pairs(marks))
                 .child(missed(trainer.progress.settings.lang, s, marks)),
-            footer
-                .child(act("replay", s.replay, s.space_key, false, Action::Replay))
-                .child(act("next", s.next, "Enter", true, Action::Submit)),
+            repeat(footer, s).child(act("next", s.next, "Enter", true, Action::Submit)),
         ),
         Phase::Done { percent, unlocked } => done(state, s, *percent, *unlocked),
     }
