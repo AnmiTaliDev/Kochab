@@ -315,7 +315,8 @@ pub fn screen(state: &State, s: &Strings) -> El {
     let phase = stage(&state.trainer.phase);
     col()
         .h_full()
-        .padding(28.0)
+        .px(28.0)
+        .pb(28.0)
         .gap(20.0)
         .child(top_bar(state, s))
         .child(

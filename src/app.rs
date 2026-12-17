@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use rune::{App, AppSpec, Key, KeyEvent, Tx};
+use rune::{App, AppSpec, Key, KeyEvent, Titlebar, Tx};
 
 use crate::audio::Speaker;
 use crate::history;
@@ -16,6 +16,7 @@ use crate::view;
 
 pub const WINDOW: (f32, f32) = (1280.0, 820.0);
 pub const ONBOARDING_STEPS: u8 = 3;
+pub const TITLEBAR_HEIGHT: f32 = 44.0;
 
 const APP_ID: &str = "dev.anmitali.Kochab";
 
@@ -210,5 +211,8 @@ pub fn run() {
         min_size: Some((1100.0, 720.0)),
         ..AppSpec::new("Kochab", WINDOW, initial, view::view)
     };
-    App::new(spec).on_key_capture(on_key).run();
+    App::new(spec)
+        .titlebar(Titlebar::new(TITLEBAR_HEIGHT).own_frame(true))
+        .on_key_capture(on_key)
+        .run();
 }

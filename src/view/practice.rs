@@ -73,7 +73,9 @@ fn section(state: &State, s: &Strings, name: &str, modes: [Mode; 3]) -> El {
 
 pub fn screen(state: &State, s: &Strings) -> El {
     col()
-        .padding(32.0)
+        .px(32.0)
+        .pb(32.0)
+        .pt(8.0)
         .gap(22.0)
         .child(header(s.practice, s.practice_about, None))
         .child(section(

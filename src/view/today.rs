@@ -153,7 +153,9 @@ pub fn screen(state: &State, s: &Strings) -> El {
         .child(course_progress(state, s))
         .child(speed(state, s));
     col()
-        .padding(32.0)
+        .px(32.0)
+        .pb(32.0)
+        .pt(8.0)
         .gap(22.0)
         .child(header(s.today, s.today_about, None))
         .child(

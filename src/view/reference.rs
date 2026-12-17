@@ -79,7 +79,9 @@ pub fn screen(state: &State, s: &Strings) -> El {
         .or_else(|| order.chars().next())
         .unwrap_or('K');
     col()
-        .padding(32.0)
+        .px(32.0)
+        .pb(32.0)
+        .pt(8.0)
         .gap(22.0)
         .child(header(s.reference, s.reference_hint, None))
         .child(

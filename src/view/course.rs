@@ -75,7 +75,7 @@ pub fn screen(state: &State, s: &Strings) -> El {
         Command::Train(Mode::Groups),
     )
     .fill(super::style::rgb(BLUE));
-    let mut screen = col().padding(32.0).gap(12.0).child(header(
+    let mut screen = col().px(32.0).pb(32.0).pt(8.0).gap(12.0).child(header(
         s.course,
         s.course_about,
         Some(start),
