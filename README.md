@@ -25,23 +25,36 @@ makepkg -si
 
 ## Usage
 
+The first run asks for the alphabet, the sound and the speed.
+
+| Screen | Content |
+| --- | --- |
+| Today | The plan for the day: warm-up, lesson, words. |
+| Course | The symbol order in five stages. |
+| Practice | Free practice in any mode. |
+| Progress | Accuracy by day, time, weak symbols and recent sessions. |
+| Reference | Playback of any symbol. |
+| Settings | Sound, speed, lesson and interface language. |
+
+A lesson plays each new symbol before showing it, then plays groups of unlocked symbols. A lesson that reaches the pass threshold unlocks the next symbol.
+
 | Mode | Content |
 | --- | --- |
-| Groups | The course. A new symbol is played first and shown only after a guess or a skip. Then groups of unlocked symbols are played. A lesson that reaches the pass threshold unlocks the next symbol. |
+| Groups | Groups of unlocked symbols. This is the course lesson. |
 | Words | Whole words. |
 | Phrases | Short phrases and radio exchanges, typed with spaces. |
 | Callsigns | Generated amateur radio callsigns. Latin alphabet only. |
 | Numbers | Groups of digits. |
 | Weak symbols | Groups of the symbols with the most mistakes. |
 
-A mode is available when the unlocked symbols are enough for it. The statistics screen shows accuracy by day and by symbol, frequent mistakes and recent sessions. The reference screen plays any symbol.
+A mode is available when the unlocked symbols are enough for it.
 
 | Key | Action |
 | --- | --- |
 | Enter | Start, check, continue |
 | Space | Replay, or word gap in phrases |
 | Backspace | Erase |
-| Esc | Go to the home screen |
+| Esc | Go to the Today screen |
 
 The Russian alphabet uses a Russian keyboard layout. Ё is sent and typed as Е, Ъ as Ь. Punctuation uses the international codes.
 
