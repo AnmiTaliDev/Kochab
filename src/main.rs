@@ -12,6 +12,8 @@ mod i18n;
 #[cfg(not(windows))]
 mod morse;
 #[cfg(not(windows))]
+mod progress;
+#[cfg(not(windows))]
 mod synth;
 #[cfg(not(windows))]
 mod words;
