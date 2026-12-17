@@ -26,6 +26,8 @@ pub enum Action {
     Submit,
     Space,
     Replay,
+    Play(char),
+    Test,
     Stop,
     Mode(Mode),
     Script(Script),
@@ -127,6 +129,16 @@ impl Trainer {
             Action::Submit => self.submit(),
             Action::Space => self.space(),
             Action::Replay => self.replay(),
+            Action::Play(symbol) => self.play(morse::normalize(symbol)),
+            Action::Test => {
+                self.audio = Some(
+                    match self.progress.settings.script {
+                        Script::Latin => "PARIS",
+                        Script::Cyrillic => "ПАРИС",
+                    }
+                    .to_string(),
+                );
+            }
             Action::Stop => self.phase = Phase::Idle,
             Action::Mode(mode) => {
                 self.mode = mode;
@@ -192,6 +204,12 @@ impl Trainer {
                 typed.push(symbol);
             }
             _ => {}
+        }
+    }
+
+    fn play(&mut self, symbol: char) {
+        if morse::code(symbol).is_some() {
+            self.audio = Some(format!("{symbol} {symbol} {symbol}"));
         }
     }
 

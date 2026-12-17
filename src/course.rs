@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashSet};
 
 use serde::{Deserialize, Serialize};
@@ -107,6 +108,20 @@ impl Course {
         self.errors.get(&symbol.to_string()).copied().unwrap_or(0.0)
     }
 
+    pub fn top_confusions(&self, count: usize) -> Vec<(char, char, u32)> {
+        let mut pairs: Vec<(char, char, u32)> = self
+            .confusions
+            .iter()
+            .filter_map(|(pair, &times)| {
+                let mut symbols = pair.chars();
+                Some((symbols.next()?, symbols.next()?, times))
+            })
+            .collect();
+        pairs.sort_by_key(|&(_, _, times)| Reverse(times));
+        pairs.truncate(count);
+        pairs
+    }
+
     fn weight(&self, index: usize, symbol: char) -> f32 {
         let error = self.error(symbol);
         let newest = if index + 1 == self.level { 2.0 } else { 0.0 };
@@ -209,6 +224,18 @@ mod tests {
         let marks = align("KMURE", "KURE");
         assert_eq!(marks.iter().filter(|m| m.is_correct()).count(), 4);
         assert_eq!(marks[1].typed, None);
+    }
+
+    #[test]
+    fn confusions_are_counted_and_ordered() {
+        let mut course = Course::default();
+        for (expected, typed) in [('K', 'M'), ('S', 'H'), ('S', 'H')] {
+            course.record(&Mark {
+                expected: Some(expected),
+                typed: Some(typed),
+            });
+        }
+        assert_eq!(course.top_confusions(1), [('S', 'H', 2)]);
     }
 
     #[test]
