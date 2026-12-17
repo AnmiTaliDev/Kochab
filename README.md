@@ -35,8 +35,7 @@ The first run asks for the alphabet, the sound and the speed.
 | Progress | Accuracy by day, time, weak symbols and recent sessions. |
 | Reference | Playback and chant of any symbol. |
 | Help | How the method and the chants work. |
-| About | Version, license and data sources. |
-| Settings | Sound, speed, lesson, theme, language, export, import and reset. |
+| Settings | Sound, speed, lesson, theme, language, export, import, reset, version and notices. |
 
 A lesson plays each new symbol before showing it, then plays groups of unlocked symbols. A lesson that reaches the pass threshold unlocks the next symbol.
 
@@ -59,7 +58,7 @@ A mode is available when the unlocked symbols are enough for it.
 | Space | Replay, or word gap in phrases |
 | Backspace | Erase |
 | Esc | Go to the Today screen |
-| Ctrl+1 to Ctrl+8 | Open a section |
+| Ctrl+1 to Ctrl+7 | Open a section |
 | Ctrl+B | Show or hide the sidebar |
 | Arrows | Settings tabs, symbols in the reference |
 
@@ -80,3 +79,5 @@ The Russian chants in `words/chants.txt` are taken from the Russian Wikipedia ar
 Copyright (C) AnmiTaliDev.
 
 The program is licensed under [GPL-3.0-only](LICENSE). The word, phrase and chant lists in `words/` are licensed under [CC BY-SA 4.0](words/LICENSE).
+
+Third-party material is listed in [NOTICE](NOTICE).
