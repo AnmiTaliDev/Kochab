@@ -12,6 +12,8 @@ mod chants;
 #[cfg(not(windows))]
 mod course;
 #[cfg(not(windows))]
+mod data;
+#[cfg(not(windows))]
 mod history;
 #[cfg(not(windows))]
 mod i18n;
