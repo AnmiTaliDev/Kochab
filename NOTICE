@@ -1,0 +1,18 @@
+Kochab
+Copyright (C) AnmiTaliDev
+Licensed under the GNU General Public License, version 3 only. See LICENSE.
+
+Data
+Word and phrase lists in words/: Copyright (C) AnmiTaliDev, CC BY-SA 4.0. See words/LICENSE.
+Russian chants in words/chants.txt: from the Russian Wikipedia article "Азбука Морзе" (https://ru.wikipedia.org/wiki/Азбука_Морзе) by its contributors, CC BY-SA 4.0. One variant per code was taken and converted to a plain list.
+
+Libraries used directly
+rune, rune-kit (https://github.com/anomalyco/rune): MIT, Copyright (c) 2026 Anomaly.
+serde: MIT or Apache-2.0.
+toml: MIT or Apache-2.0.
+chrono: MIT or Apache-2.0.
+fastrand: MIT or Apache-2.0.
+
+Fonts embedded through rune
+Inter: Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter), SIL Open Font License 1.1.
+IBM Plex Mono: Copyright (c) 2017 IBM Corp. with Reserved Font Name "Plex", SIL Open Font License 1.1.

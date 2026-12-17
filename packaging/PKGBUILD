@@ -23,5 +23,6 @@ package() {
     "$pkgdir/usr/share/applications/dev.anmitali.Kochab.desktop"
   install -Dm644 packaging/dev.anmitali.Kochab.svg \
     "$pkgdir/usr/share/icons/hicolor/scalable/apps/dev.anmitali.Kochab.svg"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
   install -Dm644 words/LICENSE "$pkgdir/usr/share/licenses/$pkgname/CC-BY-SA-4.0"
 }
