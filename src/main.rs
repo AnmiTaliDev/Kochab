@@ -4,6 +4,8 @@
 compile_error!("Решено не поддерживать легаси слоп");
 
 #[cfg(not(windows))]
+mod app;
+#[cfg(not(windows))]
 mod audio;
 #[cfg(not(windows))]
 mod course;
@@ -18,6 +20,11 @@ mod synth;
 #[cfg(not(windows))]
 mod trainer;
 #[cfg(not(windows))]
+mod view;
+#[cfg(not(windows))]
 mod words;
 
-fn main() {}
+fn main() {
+    #[cfg(not(windows))]
+    app::run();
+}
