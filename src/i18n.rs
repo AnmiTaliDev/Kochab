@@ -11,212 +11,171 @@ pub enum Lang {
     Ru,
 }
 
-pub struct Strings {
-    pub groups_mode: &'static str,
-    pub words_mode: &'static str,
-    pub phrases_mode: &'static str,
-    pub callsigns_mode: &'static str,
-    pub numbers_mode: &'static str,
-    pub weak_mode: &'static str,
-    pub latin: &'static str,
-    pub cyrillic: &'static str,
-    pub start: &'static str,
-    pub next: &'static str,
-    pub check: &'static str,
-    pub replay: &'static str,
-    pub show: &'static str,
-    pub idle_groups: &'static str,
-    pub idle_words: &'static str,
-    pub idle_phrases: &'static str,
-    pub idle_callsigns: &'static str,
-    pub idle_numbers: &'static str,
-    pub idle_weak: &'static str,
-    pub words_locked: &'static str,
-    pub phrases_locked: &'static str,
-    pub digits_locked: &'static str,
-    pub latin_only: &'static str,
-    pub no_mistakes: &'static str,
-    pub guess_prompt: &'static str,
-    pub your_guess: &'static str,
-    pub no_guess: &'static str,
-    pub answer_is: &'static str,
-    pub listen_prompt: &'static str,
-    pub sent: &'static str,
-    pub received: &'static str,
-    pub accuracy: &'static str,
-    pub round: &'static str,
-    pub unlocked: &'static str,
-    pub repeat_lesson: &'static str,
-    pub level: &'static str,
-    pub char_speed: &'static str,
-    pub effective_speed: &'static str,
-    pub tone: &'static str,
-    pub volume: &'static str,
-    pub threshold: &'static str,
-    pub group_length: &'static str,
-    pub groups: &'static str,
-    pub keys: &'static str,
-    pub home: &'static str,
-    pub stats: &'static str,
-    pub reference: &'static str,
-    pub settings: &'static str,
-    pub back: &'static str,
-    pub continue_course: &'static str,
-    pub unlocked_count: &'static str,
-    pub introduction: &'static str,
-    pub streak: &'static str,
-    pub sessions_today: &'static str,
-    pub total_sessions: &'static str,
-    pub total_answers: &'static str,
-    pub accuracy_by_day: &'static str,
-    pub by_symbol: &'static str,
-    pub confusions: &'static str,
-    pub recent: &'static str,
-    pub no_data: &'static str,
-    pub reference_hint: &'static str,
-    pub language: &'static str,
-    pub alphabet: &'static str,
-    pub test_sound: &'static str,
-    pub progress_file: &'static str,
+macro_rules! strings {
+    ($($name:ident: $kind:ty = $en:expr, $ru:expr;)*) => {
+        pub struct Strings {
+            $(pub $name: $kind,)*
+        }
+
+        const EN: Strings = Strings { $($name: $en,)* };
+        const RU: Strings = Strings { $($name: $ru,)* };
+    };
 }
 
-const EN: Strings = Strings {
-    groups_mode: "Groups",
-    words_mode: "Words",
-    phrases_mode: "Phrases",
-    callsigns_mode: "Callsigns",
-    numbers_mode: "Numbers",
-    weak_mode: "Weak symbols",
-    latin: "Latin",
-    cyrillic: "Cyrillic",
-    start: "Start",
-    next: "Next",
-    check: "Check",
-    replay: "Replay",
-    show: "Show answer",
-    idle_groups: "Listen to groups of symbols and type what you hear.",
-    idle_words: "Listen to whole words and type them.",
-    idle_phrases: "Listen to phrases and type them with spaces.",
-    idle_callsigns: "Listen to amateur radio callsigns and type them.",
-    idle_numbers: "Listen to groups of digits and type them.",
-    idle_weak: "Practice the symbols you miss most.",
-    words_locked: "Not enough symbols for words yet.",
-    phrases_locked: "Not enough symbols for phrases yet.",
-    digits_locked: "Needs more digits to be unlocked.",
-    latin_only: "Available for the Latin alphabet only.",
-    no_mistakes: "No weak symbols yet.",
-    guess_prompt: "New symbol. Guess it and press a key.",
-    your_guess: "Your guess:",
-    no_guess: "No guess.",
-    answer_is: "The symbol is",
-    listen_prompt: "Type what you hear.",
-    sent: "Sent",
-    received: "Typed",
-    accuracy: "Accuracy:",
-    round: "Round",
-    unlocked: "New symbol unlocked:",
-    repeat_lesson: "Repeat the lesson.",
-    level: "Unlocked symbols",
-    char_speed: "Character speed, WPM",
-    effective_speed: "Effective speed, WPM",
-    tone: "Tone, Hz",
-    volume: "Volume, %",
-    threshold: "Pass threshold, %",
-    group_length: "Group length",
-    groups: "Groups per lesson",
-    keys: "Enter: continue. Space: replay or word gap. Backspace: erase. Esc: home.",
-    home: "Home",
-    stats: "Statistics",
-    reference: "Reference",
-    settings: "Settings",
-    back: "Back",
-    continue_course: "Continue the course",
-    unlocked_count: "Symbols unlocked:",
-    introduction: "A new symbol is played before it is shown. Guess it, then check. Groups of symbols follow. A lesson with enough accuracy opens the next symbol.",
-    streak: "Days in a row:",
-    sessions_today: "Sessions today:",
-    total_sessions: "Sessions",
-    total_answers: "Symbols answered",
-    accuracy_by_day: "Accuracy by day, %",
-    by_symbol: "Accuracy by symbol",
-    confusions: "Most frequent mistakes: sent → typed",
-    recent: "Recent sessions",
-    no_data: "No sessions yet.",
-    reference_hint: "Click a symbol or press its key to hear it.",
-    language: "Interface language",
-    alphabet: "Alphabet",
-    test_sound: "Test sound",
-    progress_file: "Progress file:",
-};
+type Text = &'static str;
+type Pairs<const N: usize> = [(&'static str, &'static str); N];
 
-const RU: Strings = Strings {
-    groups_mode: "Группы",
-    words_mode: "Слова",
-    phrases_mode: "Фразы",
-    callsigns_mode: "Позывные",
-    numbers_mode: "Числа",
-    weak_mode: "Слабые символы",
-    latin: "Латиница",
-    cyrillic: "Кириллица",
-    start: "Начать",
-    next: "Дальше",
-    check: "Проверить",
-    replay: "Повторить",
-    show: "Показать ответ",
-    idle_groups: "Слушайте группы символов и печатайте услышанное.",
-    idle_words: "Слушайте слова целиком и печатайте их.",
-    idle_phrases: "Слушайте фразы и печатайте их с пробелами.",
-    idle_callsigns: "Слушайте радиолюбительские позывные и печатайте их.",
-    idle_numbers: "Слушайте группы цифр и печатайте их.",
-    idle_weak: "Тренируйте символы, в которых чаще всего ошибаетесь.",
-    words_locked: "Пока мало символов для слов.",
-    phrases_locked: "Пока мало символов для фраз.",
-    digits_locked: "Нужно открыть больше цифр.",
-    latin_only: "Доступно только для латиницы.",
-    no_mistakes: "Слабых символов пока нет.",
-    guess_prompt: "Новый символ. Угадайте его и нажмите клавишу.",
-    your_guess: "Ваша догадка:",
-    no_guess: "Без догадки.",
-    answer_is: "Это символ",
-    listen_prompt: "Печатайте то, что слышите.",
-    sent: "Передано",
-    received: "Набрано",
-    accuracy: "Точность:",
-    round: "Раунд",
-    unlocked: "Открыт новый символ:",
-    repeat_lesson: "Повторите урок.",
-    level: "Открыто символов",
-    char_speed: "Скорость символа, WPM",
-    effective_speed: "Эффективная скорость, WPM",
-    tone: "Тон, Гц",
-    volume: "Громкость, %",
-    threshold: "Порог перехода, %",
-    group_length: "Длина группы",
-    groups: "Групп в уроке",
-    keys: "Enter: дальше. Пробел: повтор или пробел в фразе. Backspace: стереть. Esc: на главную.",
-    home: "Главная",
-    stats: "Статистика",
-    reference: "Справочник",
-    settings: "Настройки",
-    back: "Назад",
-    continue_course: "Продолжить курс",
-    unlocked_count: "Открыто символов:",
-    introduction: "Новый символ сначала звучит без подписи. Угадайте его, затем проверьте. Дальше идут группы символов. Урок с достаточной точностью открывает следующий символ.",
-    streak: "Дней подряд:",
-    sessions_today: "Занятий сегодня:",
-    total_sessions: "Занятий",
-    total_answers: "Принято символов",
-    accuracy_by_day: "Точность по дням, %",
-    by_symbol: "Точность по символам",
-    confusions: "Частые ошибки: передано → набрано",
-    recent: "Последние занятия",
-    no_data: "Занятий пока нет.",
-    reference_hint: "Нажмите на символ или на его клавишу, чтобы услышать.",
-    language: "Язык интерфейса",
-    alphabet: "Алфавит",
-    test_sound: "Проверить звук",
-    progress_file: "Файл прогресса:",
-};
+strings! {
+    today: Text = "Today", "Сегодня";
+    course: Text = "Course", "Курс";
+    practice: Text = "Practice", "Практика";
+    progress: Text = "Progress", "Прогресс";
+    reference: Text = "Reference", "Справочник";
+    settings: Text = "Settings", "Настройки";
+    latin: Text = "Latin", "Латиница";
+    cyrillic: Text = "Cyrillic", "Кириллица";
+
+    today_about: Text = "One next step is always visible.", "Один следующий шаг виден сразу.";
+    plan: Text = "Plan for today", "План на сегодня";
+    warmup: Text = "Warm-up", "Разминка";
+    new_symbol_lesson: Text = "New symbol and lesson", "Новый символ и урок";
+    new_symbol_about: Text = "Guess first, then groups.", "Сначала угадать, потом группы.";
+    words_step: Text = "Words by ear", "Слова на слух";
+    rounds: Text = "Rounds:", "Раундов:";
+    introduction: Text = "A new symbol is played before it is shown. Guess it, then check. A lesson with enough accuracy opens the next symbol.", "Новый символ сначала звучит без подписи. Угадайте его, затем проверьте. Урок с достаточной точностью открывает следующий символ.";
+    streak: Text = "Days in a row", "Дней подряд";
+    unlocked_count: Text = "Symbols:", "Символов:";
+    open_course: Text = "Open the course map", "Открыть карту курса";
+    speed: Text = "Speed", "Скорость";
+    speed_about: Text = "Character / effective (Farnsworth).", "Символ / эффективная (Фарнсворт).";
+
+    course_about: Text = "Koch method in five stages.", "Метод Коха, пять этапов.";
+    continue_course: Text = "Continue the course", "Продолжить курс";
+    stages: Pairs<5> = [
+        ("First sounds", "Rhythm and contrast"),
+        ("First words", "Word practice opens"),
+        ("Phrases", "Exchanges and punctuation"),
+        ("Digits", "Numbers and callsigns open"),
+        ("The rest", "The full set"),
+    ], [
+        ("Первые звуки", "Ритм и различение"),
+        ("Первые слова", "Открывается режим слов"),
+        ("Фразы", "Радиообмен и знаки"),
+        ("Цифры", "Открываются числа и позывные"),
+        ("Остаток", "Полный набор"),
+    ];
+    legend_open: Text = "open", "открыт";
+    legend_weak: Text = "weak", "слабый";
+    legend_next: Text = "next", "следующий";
+    legend_locked: Text = "locked", "закрыт";
+
+    practice_about: Text = "Free practice. It does not move the course.", "Свободные занятия, курс не двигают.";
+    by_ear: Text = "EAR", "СЛУХ";
+    real_text: Text = "REAL TEXT", "ОСМЫСЛЕННЫЙ ТЕКСТ";
+    run: Text = "Start", "Запустить";
+    best: Text = "Best:", "Лучший:";
+    available: Text = "Available:", "Доступно:";
+
+    groups_mode: Text = "Groups", "Группы";
+    words_mode: Text = "Words", "Слова";
+    phrases_mode: Text = "Phrases", "Фразы";
+    callsigns_mode: Text = "Callsigns", "Позывные";
+    numbers_mode: Text = "Numbers", "Числа";
+    weak_mode: Text = "Weak symbols", "Слабые символы";
+    idle_groups: Text = "Random groups of unlocked symbols.", "Случайные группы из открытых символов.";
+    idle_words: Text = "Hear a word as a whole.", "Слышать слово целиком.";
+    idle_phrases: Text = "Short phrases with spaces.", "Короткие фразы с пробелами.";
+    idle_callsigns: Text = "As on the air.", "Как в настоящем эфире.";
+    idle_numbers: Text = "Groups of digits.", "Группы цифр.";
+    idle_weak: Text = "The symbols you miss most.", "То, в чем чаще всего ошибаетесь.";
+    words_locked: Text = "Not enough symbols for words yet.", "Пока мало символов для слов.";
+    phrases_locked: Text = "Not enough symbols for phrases yet.", "Пока мало символов для фраз.";
+    digits_locked: Text = "Needs more digits.", "Нужно открыть больше цифр.";
+    latin_only: Text = "Latin alphabet only.", "Только для латиницы.";
+    no_mistakes: Text = "No weak symbols yet.", "Слабых символов пока нет.";
+
+    steps: [Text; 4] = ["Guess", "Check", "Groups", "Result"], ["Угадать", "Проверить", "Группы", "Итог"];
+    exit: Text = "Exit", "Выйти";
+    lesson: Text = "Lesson", "Урок";
+    symbol: Text = "symbol", "символ";
+    start: Text = "Start", "Начать";
+    next: Text = "Next", "Дальше";
+    check: Text = "Check", "Проверить";
+    erase: Text = "Erase", "Стереть";
+    replay: Text = "Replay", "Повторить";
+    space_key: Text = "Space", "Пробел";
+    show: Text = "Show the answer", "Показать ответ";
+    guess_question: Text = "What do you think this is?", "Как думаешь, что это?";
+    guess_prompt: Text = "Press any key with your guess. A wrong guess helps too.", "Нажми любую клавишу с догадкой. Ошибаться здесь нормально.";
+    your_guess: Text = "Your guess", "Твоя догадка";
+    answer_is: Text = "This is", "Это";
+    no_guess: Text = "Listen once more and remember it.", "Послушай еще раз и запомни.";
+    right: Text = "Correct.", "Верно.";
+    compare: Text = "Listen to them one after another.", "Послушай их подряд.";
+    listen: Text = "Listen", "Слушать";
+    to_groups: Text = "Continue", "Дальше";
+    group: Text = "Group", "Группа";
+    keep_going: Text = "Missed a symbol? Keep typing.", "Пропустил символ? Пиши дальше, не останавливайся.";
+    sent: Text = "Sent", "Передано";
+    received: Text = "typed", "набрано";
+    round: Text = "Round", "Раунд";
+    accuracy: Text = "Accuracy:", "Точность:";
+    unlocked: Text = "New symbol unlocked:", "Открыт символ:";
+    threshold_is: Text = "The threshold is", "Порог";
+    repeat_lesson: Text = "Repeat the lesson.", "Повтори урок.";
+    last_group: Text = "The last group: sent above, typed below.", "Последняя группа: сверху передано, снизу набрано.";
+    lesson_confusion: Text = "Most confused in this lesson:", "Чаще всего за урок путал:";
+    again: Text = "Repeat the lesson", "Повторить урок";
+    next_words: Text = "Next: words", "Дальше: слова";
+    finish: Text = "Done", "Готово";
+
+    week_accuracy: Text = "Accuracy, 7 days", "Точность за 7 дней";
+    total_time: Text = "Total time", "Время всего";
+    minutes: Text = "min", "мин";
+    hours: Text = "h", "ч";
+    accuracy_by_day: Text = "Accuracy by day, %", "Точность по дням, %";
+    improve: Text = "To improve", "Что подтянуть";
+    confusions: Text = "Confused:", "Путаешь:";
+    train_these: Text = "Practice these", "Тренировать эти";
+    recent: Text = "Recent sessions", "Последние занятия";
+    columns: [Text; 4] = ["When", "Session", "Time", "Accuracy"], ["Когда", "Занятие", "Время", "Точность"];
+    yesterday: Text = "Yesterday", "Вчера";
+    no_data: Text = "No sessions yet.", "Занятий пока нет.";
+
+    reference_hint: Text = "By ear only. Click a symbol or press its key.", "Только на слух. Нажмите на символ или на его клавишу.";
+    selected: Text = "Selected", "Выбран";
+    listen_in_word: Text = "Listen in a word", "Слушать в слове";
+    answers: Text = "answers:", "приемов:";
+    not_heard: Text = "Not practised yet.", "Еще не тренировался.";
+    confused_with: Text = "Most often confused with", "Чаще всего путаешь с";
+
+    sound: Text = "Sound", "Звук";
+    tone: Text = "Tone, Hz", "Тон, Гц";
+    volume: Text = "Volume, %", "Громкость, %";
+    test_sound: Text = "Test sound", "Проверить звук";
+    char_speed: Text = "Character speed, WPM", "Скорость символа, WPM";
+    char_speed_about: Text = "Below 18 you start counting dots.", "Меньше 18 не стоит: начнешь считать точки.";
+    effective_speed: Text = "Effective speed, WPM", "Эффективная скорость, WPM";
+    level: Text = "Unlocked symbols", "Открыто символов";
+    threshold: Text = "Pass threshold, %", "Порог перехода, %";
+    group_length: Text = "Group length", "Длина группы";
+    groups: Text = "Groups per lesson", "Групп в уроке";
+    language: Text = "Interface language", "Язык интерфейса";
+    progress_file: Text = "Progress file:", "Файл прогресса:";
+
+    step: Text = "Step", "Шаг";
+    onboarding: Pairs<3> = [
+        ("What will you receive?", "You learn to recognise the whole sound. No counting of dots and dashes."),
+        ("Check the sound", "Pick a tone and a volume that are comfortable."),
+        ("Speed", "Symbols are sent fast, pauses between them are long. Everything can be changed later."),
+    ], [
+        ("Что будем принимать?", "Учимся узнавать звук целиком. Точки и тире считать не придется."),
+        ("Проверим звук", "Выберите удобные тон и громкость."),
+        ("Скорость", "Символы передаются быстро, паузы между ними длинные. Все можно поменять позже."),
+    ];
+    latin_about: Text = "International code. Starts with K and M.", "Международный код. Старт с K и M.";
+    cyrillic_about: Text = "Russian code. Needs a Russian keyboard layout.", "Русский код. Нужна русская раскладка.";
+}
 
 impl Strings {
     pub fn mode(&self, mode: Mode) -> &'static str {
