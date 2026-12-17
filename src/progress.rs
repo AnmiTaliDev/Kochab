@@ -149,6 +149,7 @@ mod tests {
             rounds: 2,
             correct: 3,
             total: 4,
+            seconds: 30,
         });
         save(&path, &progress).unwrap();
         let loaded = load(&path).unwrap();

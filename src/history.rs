@@ -18,6 +18,8 @@ pub struct Session {
     pub rounds: u32,
     pub correct: u32,
     pub total: u32,
+    #[serde(default)]
+    pub seconds: u32,
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Debug)]
@@ -92,6 +94,7 @@ mod tests {
             rounds: 1,
             correct: 4,
             total: 5,
+            seconds: 60,
         }
     }
 

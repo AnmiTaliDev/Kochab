@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use std::time::Instant;
+
 use crate::course::{self, Mark, Script};
 use crate::history::{self, Session};
 use crate::i18n::Lang;
 use crate::material::{self, Lock, Mode};
 use crate::morse;
 use crate::progress::Progress;
+
+const IDLE_LIMIT_SECONDS: u32 = 120;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Setting {
@@ -64,6 +68,7 @@ pub struct Score {
     pub rounds: u32,
     pub correct: u32,
     pub total: u32,
+    pub seconds: u32,
 }
 
 impl Score {
@@ -79,6 +84,7 @@ pub struct Trainer {
     pub score: Score,
     pub changed: bool,
     session: Option<usize>,
+    clock: Option<Instant>,
     audio: Option<String>,
     random: fastrand::Rng,
 }
@@ -97,6 +103,7 @@ impl Trainer {
             score: Score::default(),
             changed: false,
             session: None,
+            clock: None,
             audio: None,
             random,
         }
@@ -165,6 +172,7 @@ impl Trainer {
     fn new_session(&mut self) {
         self.score = Score::default();
         self.session = None;
+        self.clock = None;
     }
 
     fn adjust(&mut self, setting: Setting, delta: i32) {
@@ -281,6 +289,7 @@ impl Trainer {
             self.phase = Phase::Idle;
             return;
         };
+        self.clock.get_or_insert_with(Instant::now);
         self.audio = Some(target.clone());
         self.phase = Phase::Listen {
             target,
@@ -292,6 +301,11 @@ impl Trainer {
         let marks = course::align(&target, typed);
         for mark in &marks {
             self.progress.course_mut().record(mark);
+        }
+        let now = Instant::now();
+        if let Some(previous) = self.clock.replace(now) {
+            let spent = now.duration_since(previous).as_secs() as u32;
+            self.score.seconds += spent.min(IDLE_LIMIT_SECONDS);
         }
         self.score.rounds += 1;
         self.score.correct += marks.iter().filter(|m| m.is_correct()).count() as u32;
@@ -309,6 +323,7 @@ impl Trainer {
             rounds: self.score.rounds,
             correct: self.score.correct,
             total: self.score.total,
+            seconds: self.score.seconds,
         };
         let history = &mut self.progress.history;
         match self.session {
