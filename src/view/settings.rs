@@ -4,8 +4,8 @@ use rune::{El, col, row};
 use rune_kit::{Kit, Slider};
 
 use super::header;
-use super::style::{BLUE, INK, button, card, heading, line, mono, note, rgb, write};
-use crate::app::{Command, State};
+use super::style::{BLUE, INK, button, card, heading, line, mono, note, paragraph, rgb, write};
+use crate::app::{Command, State, Tab};
 use crate::i18n::{Lang, Strings};
 use crate::trainer::{Action, Setting};
 
@@ -75,29 +75,37 @@ pub fn language_switch(state: &State) -> El {
 }
 
 fn section(name: &str) -> El {
-    card().w_full().gap(12.0).child(heading(name))
+    card().w_full().gap(12.0).child(heading(name)).child(line())
 }
 
-pub fn screen(state: &State, s: &Strings) -> El {
+fn sound(state: &State, s: &Strings) -> El {
     let settings = &state.trainer.progress.settings;
-    let level = state.trainer.progress.course().level as u32;
     let test = button("test", s.test_sound, "", false, Command::Act(Action::Test));
-    let sound = section(s.sound)
-        .child(line())
+    section(s.sound)
         .child(slider(s.tone, Setting::Tone, settings.tone_hz))
         .child(slider(s.volume, Setting::Volume, settings.volume))
-        .child(row().child(test));
-    let speed = section(s.speed)
-        .child(line())
+        .child(row().child(test))
+}
+
+fn speed(state: &State, s: &Strings) -> El {
+    let settings = &state.trainer.progress.settings;
+    let test = button("test", s.test_sound, "", false, Command::Act(Action::Test));
+    section(s.speed)
         .child(slider(s.char_speed, Setting::CharSpeed, settings.char_wpm))
         .child(note(s.char_speed_about))
         .child(slider(
             s.effective_speed,
             Setting::EffectiveSpeed,
             settings.effective_wpm,
-        ));
-    let lesson = section(s.lesson)
-        .child(line())
+        ))
+        .child(note(s.effective_speed_about))
+        .child(row().child(test))
+}
+
+fn lesson(state: &State, s: &Strings) -> El {
+    let settings = &state.trainer.progress.settings;
+    let level = state.trainer.progress.course().level as u32;
+    section(s.lesson)
         .child(slider(s.level, Setting::Level, level))
         .child(slider(s.threshold, Setting::Threshold, settings.threshold))
         .child(slider(
@@ -105,25 +113,66 @@ pub fn screen(state: &State, s: &Strings) -> El {
             Setting::GroupLength,
             settings.group_length,
         ))
-        .child(slider(s.groups, Setting::Groups, settings.groups));
-    let language = section(s.language)
-        .child(line())
-        .child(language_switch(state));
-    let mut list = col()
-        .w(720.0)
-        .gap(14.0)
-        .child(sound)
-        .child(speed)
-        .child(lesson)
-        .child(language);
+        .child(slider(s.groups, Setting::Groups, settings.groups))
+}
+
+fn interface(state: &State, s: &Strings) -> El {
+    let mut section = section(s.language).child(language_switch(state));
     if let Some(path) = &state.path {
-        list = list.child(note(format!("{} {}", s.progress_file, path.display())));
+        section = section
+            .child(line())
+            .child(note(s.progress_file))
+            .child(paragraph(path.display().to_string()));
     }
+    section
+}
+
+fn keys(s: &Strings) -> El {
+    let mut section = section(s.keys);
+    for (key, action) in s.shortcuts {
+        section = section.child(
+            row()
+                .w_full()
+                .gap(16.0)
+                .child(mono(key, 14.0, INK).w(140.0))
+                .child(note(action)),
+        );
+    }
+    section
+}
+
+fn tabs(state: &State, s: &Strings) -> El {
+    let mut tabs = row().gap(8.0);
+    for (tab, name) in Tab::ALL.into_iter().zip(s.tabs) {
+        tabs = tabs.child(button(
+            &format!("tab-{tab:?}"),
+            name,
+            "",
+            state.tab == tab,
+            Command::Tab(tab),
+        ));
+    }
+    tabs
+}
+
+pub fn screen(state: &State, s: &Strings) -> El {
+    let content = match state.tab {
+        Tab::Sound => sound(state, s),
+        Tab::Speed => speed(state, s),
+        Tab::Lesson => lesson(state, s),
+        Tab::Interface => interface(state, s),
+        Tab::Keys => keys(s),
+    };
     col()
         .px(32.0)
         .pb(32.0)
         .pt(8.0)
         .gap(22.0)
         .child(header(s.settings, "", None))
-        .child(list)
+        .child(tabs(state, s))
+        .child(
+            col()
+                .w(720.0)
+                .child(content.key(format!("panel-{:?}", state.tab))),
+        )
 }

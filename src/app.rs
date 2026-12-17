@@ -29,7 +29,27 @@ pub enum Screen {
     Stats,
     Reference,
     Settings,
+    About,
     Lesson,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Tab {
+    Sound,
+    Speed,
+    Lesson,
+    Interface,
+    Keys,
+}
+
+impl Tab {
+    pub const ALL: [Tab; 5] = [
+        Tab::Sound,
+        Tab::Speed,
+        Tab::Lesson,
+        Tab::Interface,
+        Tab::Keys,
+    ];
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -38,11 +58,13 @@ pub enum Command {
     Open(Screen),
     Train(Mode),
     Select(char),
+    Tab(Tab),
 }
 
 pub struct State {
     pub trainer: Trainer,
     pub screen: Screen,
+    pub tab: Tab,
     pub selected: Option<char>,
     pub error: Option<String>,
     pub path: Option<PathBuf>,
@@ -67,6 +89,7 @@ impl State {
         State {
             trainer,
             screen,
+            tab: Tab::Sound,
             selected: None,
             error,
             path,
@@ -101,6 +124,7 @@ impl State {
                 self.selected = Some(symbol);
                 self.act(Action::Play(symbol));
             }
+            Command::Tab(tab) => self.tab = tab,
         }
     }
 

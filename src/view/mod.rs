@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+mod about;
 mod course;
 mod lesson;
 mod onboarding;
@@ -129,6 +130,7 @@ fn sidebar(state: &State, s: &Strings) -> El {
         ))
         .child(col().grow(1.0))
         .child(side_item(state, "settings", s.settings, Screen::Settings))
+        .child(side_item(state, "about", s.about, Screen::About))
 }
 
 pub fn view(state: &State, cx: &mut Cx<State>) -> El {
@@ -143,6 +145,7 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
         Screen::Stats => stats::screen(state, s),
         Screen::Reference => reference::screen(state, s),
         Screen::Settings => settings::screen(state, s),
+        Screen::About => about::screen(s),
     };
     let mut main = col().grow(1.0).w(0.0).h_full();
     if let Some(error) = &state.error {
@@ -174,7 +177,7 @@ mod tests {
     use rune::{ChromeInsets, Env, Key, Runtime};
 
     use super::*;
-    use crate::app::{TITLEBAR_HEIGHT, WINDOW, commands};
+    use crate::app::{TITLEBAR_HEIGHT, Tab, WINDOW, commands};
     use crate::i18n::Lang;
     use crate::material::Mode;
     use crate::trainer::Phase;
@@ -217,11 +220,18 @@ mod tests {
             ("stats", Screen::Stats),
             ("reference", Screen::Reference),
             ("settings", Screen::Settings),
+            ("about", Screen::About),
             ("today", Screen::Today),
         ] {
             press(&mut runtime, key);
             assert_eq!(runtime.state.screen, screen);
         }
+        press(&mut runtime, "settings");
+        for tab in Tab::ALL {
+            press(&mut runtime, &format!("tab-{tab:?}"));
+            assert_eq!(runtime.state.tab, tab);
+        }
+        press(&mut runtime, "today");
         press(&mut runtime, "start");
         assert_eq!(runtime.state.screen, Screen::Lesson);
         assert_eq!(runtime.state.trainer.phase, Phase::Guess { symbol: 'K' });
