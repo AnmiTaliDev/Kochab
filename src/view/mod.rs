@@ -9,11 +9,12 @@ mod rhythm;
 mod settings;
 mod stats;
 mod style;
+mod titlebar;
 mod today;
 
-use rune::{ChromeInsets, Cx, El, ScrollSpec, col, row};
+use rune::{Cx, El, ScrollSpec, col, row};
 
-use crate::app::{Command, Screen, State, TITLEBAR_HEIGHT};
+use crate::app::{Command, Screen, State};
 use crate::course::Script;
 use crate::i18n::{self, Strings};
 use crate::trainer::Action;
@@ -105,25 +106,15 @@ fn alphabet_switch(state: &State, s: &Strings) -> El {
         .child(choice("cyrillic", s.cyrillic, Script::Cyrillic))
 }
 
-fn sidebar(state: &State, s: &Strings, chrome: ChromeInsets) -> El {
+fn sidebar(state: &State, s: &Strings) -> El {
     col()
         .key("sidebar")
         .w(232.0)
         .h_full()
         .px(14.0)
-        .pb(14.0)
+        .py(14.0)
         .gap(4.0)
         .fill(rgb(INK))
-        .child(
-            row()
-                .key("title")
-                .w_full()
-                .h(TITLEBAR_HEIGHT + 16.0)
-                .pl(chrome.leading)
-                .center_y()
-                .window_drag()
-                .child(write("Kochab", 22.0, 700.0, CARD)),
-        )
         .child(alphabet_switch(state, s))
         .child(col().h(16.0))
         .child(side_item(state, "today", s.today, Screen::Today))
@@ -154,15 +145,6 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
         Screen::Settings => settings::screen(state, s),
     };
     let mut main = col().grow(1.0).w(0.0).h_full();
-    if chrome.height > 0.0 {
-        main = main.child(
-            row()
-                .key("titlebar")
-                .w_full()
-                .h(chrome.height)
-                .window_drag(),
-        );
-    }
     if let Some(error) = &state.error {
         let message = write(error.clone(), 14.0, 500.0, WARN).w_full().wrap();
         main = main.child(row().key("error").padding(12.0).child(message));
@@ -176,19 +158,23 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
             .shrink()
             .min_h(0.0),
     );
-    let mut root = row().w_full().h_full().fill(rgb(GROUND));
+    let mut body = row().w_full().grow(1.0).shrink().min_h(0.0);
     if !matches!(state.screen, Screen::Lesson | Screen::Onboarding(_)) {
-        root = root.child(sidebar(state, s, chrome));
+        body = body.child(sidebar(state, s));
     }
-    root.child(main)
+    let mut root = col().w_full().h_full().fill(rgb(GROUND));
+    if chrome.height > 0.0 {
+        root = root.child(titlebar::titlebar(state, s, chrome.height));
+    }
+    root.child(body.child(main))
 }
 
 #[cfg(test)]
 mod tests {
-    use rune::{Env, Key, Runtime};
+    use rune::{ChromeInsets, Env, Key, Runtime};
 
     use super::*;
-    use crate::app::{WINDOW, commands};
+    use crate::app::{TITLEBAR_HEIGHT, WINDOW, commands};
     use crate::i18n::Lang;
     use crate::material::Mode;
     use crate::trainer::Phase;
@@ -248,9 +234,16 @@ mod tests {
     fn the_titlebar_follows_the_window_frame() {
         let mut runtime = runtime();
         assert!(runtime.find("titlebar").is_none());
-        runtime.set_chrome_insets(ChromeInsets::new(0.0, 46.0, TITLEBAR_HEIGHT));
+        runtime.set_chrome_insets(ChromeInsets::new(0.0, 0.0, TITLEBAR_HEIGHT));
         runtime.frame(1.0 / 60.0);
-        assert!(runtime.find("titlebar").is_some());
+        for key in [
+            "titlebar",
+            "window-minimize",
+            "window-maximize",
+            "window-close",
+        ] {
+            assert!(runtime.find(key).is_some(), "{key}");
+        }
     }
 
     #[test]

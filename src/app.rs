@@ -212,7 +212,11 @@ pub fn run() {
         ..AppSpec::new("Kochab", WINDOW, initial, view::view)
     };
     App::new(spec)
-        .titlebar(Titlebar::new(TITLEBAR_HEIGHT).own_frame(true))
+        .titlebar(
+            Titlebar::new(TITLEBAR_HEIGHT)
+                .own_frame(true)
+                .controls(false),
+        )
         .on_key_capture(on_key)
         .run();
 }
