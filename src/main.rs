@@ -8,6 +8,8 @@ mod app;
 #[cfg(not(windows))]
 mod audio;
 #[cfg(not(windows))]
+mod chants;
+#[cfg(not(windows))]
 mod course;
 #[cfg(not(windows))]
 mod history;

@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::morse;
 
-const LATIN_ORDER: &str = "KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X";
-const CYRILLIC_ORDER: &str = "КМУРЕСНАПТЛВИ.ЙЗ=ФОЫ,ЖГ5/Щ92Х38Б?47Ц1Д60ЬШЧЮЯЭ";
+pub const LATIN_ORDER: &str = "KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X";
+pub const CYRILLIC_ORDER: &str = "КМУРЕСНАПТЛВИ.ЙЗ=ФОЫ,ЖГ5/Щ92Х38Б?47Ц1Д60ЬШЧЮЯЭ";
 
 #[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
