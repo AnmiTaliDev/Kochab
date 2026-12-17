@@ -11,5 +11,7 @@ mod course;
 mod morse;
 #[cfg(not(windows))]
 mod synth;
+#[cfg(not(windows))]
+mod words;
 
 fn main() {}
