@@ -29,7 +29,7 @@ fn marker(number: usize, state: StepState) -> El {
         .child(write(label, 15.0, 700.0, ink))
 }
 
-fn step_text(state: &State, s: &Strings, step: Step) -> (String, String) {
+pub fn step_text(state: &State, s: &Strings, step: Step) -> (String, String) {
     let course = state.trainer.progress.course();
     let progress = format!(
         "{} {} / {}",
