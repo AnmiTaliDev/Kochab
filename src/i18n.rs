@@ -26,6 +26,7 @@ type Text = &'static str;
 type Pairs<const N: usize> = [(&'static str, &'static str); N];
 
 strings! {
+    home: Text = "Home", "Главная";
     today: Text = "Today", "Сегодня";
     course: Text = "Course", "Курс";
     practice: Text = "Practice", "Практика";
@@ -35,6 +36,12 @@ strings! {
     latin: Text = "Latin", "Латиница";
     cyrillic: Text = "Cyrillic", "Кириллица";
 
+    home_about: Text = "Receiving Morse code by ear.", "Прием азбуки Морзе на слух.";
+    next_step: Text = "Next step", "Следующий шаг";
+    plan_done: Text = "The plan for today is done.", "План на сегодня выполнен.";
+    progress_about: Text = "Accuracy, time and weak symbols.", "Точность, время и слабые символы.";
+    reference_about: Text = "Every symbol with its chant.", "Все символы с напевками.";
+    help_about: Text = "How the method and the chants work.", "Как устроены метод и напевки.";
     today_about: Text = "One next step is always visible.", "Один следующий шаг виден сразу.";
     plan: Text = "Plan for today", "План на сегодня";
     warmup: Text = "Warm-up", "Разминка";
@@ -172,8 +179,8 @@ strings! {
         ("Down", "Replay slower"),
         ("Space", "Replay, or word gap in phrases"),
         ("Backspace", "Erase"),
-        ("Esc", "Go to the Today screen"),
-        ("Ctrl+1 to Ctrl+7", "Open a section"),
+        ("Esc", "Go to the Home screen"),
+        ("Ctrl+1 to Ctrl+8", "Open a section"),
         ("Ctrl+B", "Show or hide the sidebar"),
         ("Arrows", "Settings tabs, symbols in the reference"),
     ], [
@@ -182,8 +189,8 @@ strings! {
         ("Стрелка вниз", "Повторить медленнее"),
         ("Пробел", "Повторить, а во фразах пробел между словами"),
         ("Backspace", "Стереть"),
-        ("Esc", "На экран «Сегодня»"),
-        ("Ctrl+1…7", "Открыть раздел"),
+        ("Esc", "На главный экран"),
+        ("Ctrl+1…8", "Открыть раздел"),
         ("Ctrl+B", "Показать или скрыть панель"),
         ("Стрелки", "Вкладки настроек, символы в справочнике"),
     ];

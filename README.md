@@ -1,6 +1,6 @@
 # Kochab
 
-Desktop trainer for receiving Morse code by ear in the Latin and Russian alphabets, based on the Koch method with Farnsworth timing.
+Desktop trainer for receiving Morse code.
 
 ## Dependencies
 
@@ -29,6 +29,7 @@ The first run asks for the alphabet, the sound and the speed.
 
 | Screen | Content |
 | --- | --- |
+| Home | The next step, the alphabet and links to every screen. |
 | Today | The plan for the day: warm-up, lesson, words. |
 | Course | The symbol order in five stages. |
 | Practice | Free practice in any mode. |
@@ -57,8 +58,8 @@ A mode is available when the unlocked symbols are enough for it.
 | Down | Replay slower |
 | Space | Replay, or word gap in phrases |
 | Backspace | Erase |
-| Esc | Go to the Today screen |
-| Ctrl+1 to Ctrl+7 | Open a section |
+| Esc | Go to the Home screen |
+| Ctrl+1 to Ctrl+8 | Open a section |
 | Ctrl+B | Show or hide the sidebar |
 | Arrows | Settings tabs, symbols in the reference |
 
