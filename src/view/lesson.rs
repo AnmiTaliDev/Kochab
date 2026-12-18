@@ -50,7 +50,7 @@ fn stepper(state: &State, s: &Strings) -> El {
 fn top_bar(state: &State, s: &Strings) -> El {
     let trainer = &state.trainer;
     let course = trainer.progress.course();
-    let exit = button("exit", s.exit, "Esc", false, Command::Open(Screen::Today));
+    let exit = button("exit", s.exit, "Esc", false, Command::Open(Screen::Home));
     let mut name = s.mode(trainer.mode).to_string();
     if trainer.mode == Mode::Groups {
         let newest = course

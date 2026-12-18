@@ -18,6 +18,7 @@ enum Control {
 fn screen_name(screen: Screen, s: &Strings) -> &'static str {
     match screen {
         Screen::Onboarding(_) => "",
+        Screen::Home => "",
         Screen::Today => s.today,
         Screen::Course => s.course,
         Screen::Practice => s.practice,

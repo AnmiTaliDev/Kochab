@@ -25,6 +25,7 @@ const APP_ID: &str = "dev.anmitali.Kochab";
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Screen {
     Onboarding(u8),
+    Home,
     Today,
     Course,
     Practice,
@@ -35,7 +36,8 @@ pub enum Screen {
     Lesson,
 }
 
-const SECTIONS: [Screen; 7] = [
+const SECTIONS: [Screen; 8] = [
+    Screen::Home,
     Screen::Today,
     Screen::Course,
     Screen::Practice,
@@ -105,7 +107,7 @@ impl State {
         };
         let trainer = Trainer::new(progress, fastrand::Rng::new());
         let screen = if trainer.progress.settings.onboarded {
-            Screen::Today
+            Screen::Home
         } else {
             Screen::Onboarding(0)
         };
@@ -248,7 +250,7 @@ impl State {
         } else if self.trainer.lock(Mode::Words).is_none() {
             Command::Train(Mode::Words)
         } else {
-            Command::Open(Screen::Today)
+            Command::Open(Screen::Home)
         }
     }
 
@@ -257,7 +259,7 @@ impl State {
             self.run(Command::Open(Screen::Onboarding(step + 1)));
         } else {
             self.run(Command::Act(Action::FinishOnboarding));
-            self.run(Command::Open(Screen::Today));
+            self.run(Command::Open(Screen::Home));
         }
     }
 }
@@ -331,9 +333,9 @@ pub fn commands(state: &State, key: &Key) -> Vec<Command> {
         (Screen::Reference, Key::Right) => neighbor(state, 1),
         (Screen::Reference, Key::Up) => neighbor(state, -(REFERENCE_COLUMNS as isize)),
         (Screen::Reference, Key::Down) => neighbor(state, REFERENCE_COLUMNS as isize),
-        (_, Key::Escape) => vec![Command::Open(Screen::Today)],
+        (_, Key::Escape) => vec![Command::Open(Screen::Home)],
         (Screen::Lesson, _) => lesson_key(state, key),
-        (Screen::Today, Key::Enter) => state
+        (Screen::Home | Screen::Today, Key::Enter) => state
             .plan()
             .iter()
             .find(|step| step.state == StepState::Current)

@@ -3,6 +3,7 @@
 mod about;
 mod course;
 mod help;
+mod home;
 mod lesson;
 mod onboarding;
 mod practice;
@@ -119,6 +120,7 @@ fn sidebar(state: &State, s: &Strings) -> El {
         .fill(rgb(SIDEBAR))
         .child(alphabet_switch(state, s))
         .child(col().h(16.0))
+        .child(side_item(state, "home", s.home, Screen::Home))
         .child(side_item(state, "today", s.today, Screen::Today))
         .child(side_item(state, "course", s.course, Screen::Course))
         .child(side_item(state, "practice", s.practice, Screen::Practice))
@@ -146,13 +148,17 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
     if let Some(at) = next {
         cx.wake_at_unix(at);
     }
-    let immersive = matches!(state.screen, Screen::Lesson | Screen::Onboarding(_));
+    let immersive = matches!(
+        state.screen,
+        Screen::Lesson | Screen::Onboarding(_) | Screen::Home
+    );
     let show_sidebar = !immersive && !settings.sidebar_hidden;
     let side = if show_sidebar { SIDEBAR_WIDTH } else { 0.0 };
     let room = cx.window_size().0 - side - SCREEN_PADDING;
     let content = match state.screen {
         Screen::Onboarding(step) => onboarding::screen(state, s, step),
         Screen::Lesson => lesson::screen(state, s, lit),
+        Screen::Home => home::screen(state, s),
         Screen::Today => today::screen(state, s, room),
         Screen::Course => course::screen(state, s),
         Screen::Practice => practice::screen(state, s),
@@ -227,6 +233,8 @@ mod tests {
         for _ in 0..3 {
             press(&mut runtime, "onboarding-next");
         }
+        assert_eq!(runtime.state.screen, Screen::Home);
+        press(&mut runtime, "home-today");
         assert_eq!(runtime.state.screen, Screen::Today);
         for (key, screen) in [
             ("course", Screen::Course),
@@ -245,13 +253,14 @@ mod tests {
             press(&mut runtime, &format!("tab-{tab:?}"));
             assert_eq!(runtime.state.tab, tab);
         }
-        press(&mut runtime, "today");
-        press(&mut runtime, "start");
+        press(&mut runtime, "home");
+        assert_eq!(runtime.state.screen, Screen::Home);
+        press(&mut runtime, "home-start");
         assert_eq!(runtime.state.screen, Screen::Lesson);
         assert_eq!(runtime.state.trainer.phase, Phase::Guess { symbol: 'K' });
         press(&mut runtime, "show");
         press(&mut runtime, "exit");
-        assert_eq!(runtime.state.screen, Screen::Today);
+        assert_eq!(runtime.state.screen, Screen::Home);
     }
 
     #[test]
@@ -275,7 +284,7 @@ mod tests {
         let mut runtime = runtime();
         runtime.state.screen = Screen::Today;
         assert_eq!(
-            commands(&runtime.state, &Key::Command('6')),
+            commands(&runtime.state, &Key::Command('7')),
             [Command::Open(Screen::Help)]
         );
         assert!(commands(&runtime.state, &Key::Command('9')).is_empty());
@@ -314,7 +323,7 @@ mod tests {
         );
         assert_eq!(
             commands(&state, &Key::Escape),
-            [Command::Open(Screen::Today)]
+            [Command::Open(Screen::Home)]
         );
     }
 }
